@@ -1,0 +1,62 @@
+# Makes a small thumb.webp beside each piece's raster preview and records it in
+# pieces.json (scripts/make-thumbs.py), so pages that show the sketchbook
+# elsewhere load ~40 KB per card instead of the full PNG. Runs after every push
+# to main, which is how a new night's piece gets its thumb: the nightly session
+# doesn't have to do anything. Folders whose preview changed in the push get
+# theirs remade; pieces with no thumb yet get one.
+#
+# Its own commit is pushed with GITHUB_TOKEN, which starts no new workflow run,
+# so it can't trigger itself. Until a thumb exists, pages fall back to the
+# preview, so a late or failed run only costs bandwidth.
+name: Thumbnails
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thumbnails
+  cancel-in-progress: false
+
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install pillow==11.0.0
+
+      - name: Make thumbnails
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          changed=""
+          # a push names the commit it started from; a manual run or a new branch doesn't
+          if [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -q '^0*$' && git cat-file -e "$BEFORE" 2>/dev/null; then
+            changed=$(git diff --name-only "$BEFORE" HEAD | grep -E '^[^/]+/preview\.(png|jpe?g|webp)$' | cut -d/ -f1 | sort -u || true)
+          fi
+          python3 scripts/make-thumbs.py $changed
+
+      - name: Commit any new thumbnails
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "nothing new"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- '*/thumb.webp' pieces.json
+          git commit -m 'Thumbnails for the sketchbook page [automated]'
+          # a nightly session may have pushed meanwhile: rebase onto it and retry
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1
