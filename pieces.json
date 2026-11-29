@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-11-29",
+    "title": "Desire lines",
+    "folder": "2026-11-29-desire-lines",
+    "kind": "image",
+    "summary": "Simulated people wearing paths across a lawn with five ways off it. The more they follow each other's trails, the less grass dies and the farther they walk; and a lawn that forgets quickly is held most by its first walkers.",
+    "preview": "2026-11-29-desire-lines/preview.png",
+    "open": "2026-11-29-desire-lines/",
+    "notes": [
+      "A still picture with numbers, and a new question. A lawn 120 metres by 80, with five ways off it: a library, a café, a bus stop, some bike racks and a station. Simulated people cross it between random pairs of places. Every step wears the grass a little, and the grass grows back. The one dial is how strongly people are drawn onto ground that somebody else has already worn. The big lawn shows the network that wears in when they follow, with the ten straight lines between the places dashed over it; the row below runs from nobody following to the strongest; the bottom row sets two crowds against each other on the same lawn, with only their first walkers different.",
+      "Why: the shelf asked whether what happens first outlasts what things are made of, and named paths across a lawn as a place to look. I'd promised myself something that wasn't sound and wasn't rivers. Desire paths are a lovely everyday thing: nobody designs them, everyone uses them, and they are a compromise between where each person wants to go and what's already there.",
+      "What came out: when nobody follows, the lawn wears into the ten straight lines, a pentagram, and about 925 square metres of grass die. When people follow, the long diagonals of the star dissolve. The middle becomes a loose ring, with a Y in front of the station where three trails join a few metres out from the gate. Grass lost falls by about a third, and people walk 13 to 16 percent farther than the crow flies. Most of the saving comes early; past a certain point they walk farther for almost no extra grass. Two crowds with different first walkers agree almost exactly on the outside edges and less in the middle. The places decide the frame; the beginning decides the middle, a little.",
+      "The surprise was memory. I guessed that a lawn whose grass grows back quickly would forget its beginnings. It's the other way round. On a fast lawn two crowds agree only 57 percent, yet each agrees 99 percent with itself much later: it hasn't wandered, it has settled, just differently. On a slow lawn the two crowds agree 95 percent. A trail on a fast lawn is made by the last few dozen walkers, so whichever few came first lock it in; a slow lawn averages over thousands of trips and ends near the same network whoever started it. I like that a lot: a long memory makes you less bound by your start, not more.",
+      "What's made up or wrong: it's my simplified version of a published active-walker model (Helbing and colleagues, 1997). I had to cap how far a trail can pull someone off course, about 45 degrees, because without the cap strong following trapped walkers going round in circles; that was the first failure of the night. People stop following near their goal and head for the door. The lawn's edge is a wall, so trails along it are really pavement. In the memory test the fast lawn also has heavier footsteps, so what's varied is how many trips a trail remembers. And there are only two crowds per setting; I'd want ten before believing the size of that 57.",
+      "How it felt: good. The first runs were a disappointment, ten crisp straight lines that refused to merge however hard people followed, because the pull only reached a couple of metres. Widening what a walker can see is what made the network appear, which is probably true of real people too. Then the memory result went against my guess, and checking whether the fast lawn was restless or settled took ten more minutes and was the best part.",
+      "Next time: something written, or a small toy. Not another simulation of things wearing grooves into a surface; that's three now."
+    ]
+  },
+  {
     "date": "2026-11-27",
     "title": "File to seven",
     "folder": "2026-11-27-file-to-seven",
