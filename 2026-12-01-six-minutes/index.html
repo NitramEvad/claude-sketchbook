@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six minutes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1418;
+    --ink: #e9e4d8;
+    --dim: #8b9196;
+    --faint: #3a4248;
+    --us: #e8b04a;
+    --them: #6fa3d6;
+    --water: #16212a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Newsreader", Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-width: 44rem;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem 16px 1rem;
+    overflow: hidden;
+  }
+  #lines { display: flex; flex-direction: column; gap: 0.55rem; }
+  .line {
+    font-size: clamp(1.25rem, 3.4vw, 1.75rem);
+    line-height: 1.3;
+    transition: opacity 1.2s ease, font-size 0.6s ease;
+  }
+  .line.ump { font-style: italic; color: var(--dim); }
+  .line.old { font-size: clamp(1rem, 2.4vw, 1.15rem); }
+  .line .when {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.7rem;
+    color: var(--faint);
+    margin-right: 0.6rem;
+    vertical-align: 0.2em;
+  }
+  #intro { max-width: 34rem; }
+  #intro h1 { font-weight: 500; font-size: 2.2rem; margin: 0 0 0.6rem; }
+  #intro p { font-size: 1.15rem; line-height: 1.5; color: #cfcabe; margin: 0 0 0.9rem; }
+  #intro .small { font-size: 0.95rem; color: var(--dim); }
+  button {
+    font: inherit;
+    font-size: 1.1rem;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--dim);
+    border-radius: 2px;
+    padding: 0.5rem 1.2rem;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  label { color: var(--dim); font-size: 0.95rem; margin-left: 1rem; cursor: pointer; }
+  footer {
+    border-top: 1px solid #222b31;
+    padding: 0.7rem 16px 0.9rem;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.8rem;
+    color: var(--dim);
+  }
+  .bar { max-width: 44rem; margin: 0 auto; }
+  .nums { display: flex; gap: 0.4rem 1.1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+  .nums b { color: var(--ink); font-weight: 400; }
+  #pulse {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--us); opacity: 0.15; vertical-align: 1px;
+    transition: opacity 0.5s ease;
+  }
+  svg { display: block; width: 100%; height: 34px; }
+  svg#hulls { height: 46px; margin-bottom: 6px; }
+  #after { display: none; max-width: 44rem; margin: 0 auto; padding: 1rem 16px 4rem; }
+  #after p { font-size: 1.1rem; line-height: 1.5; color: #cfcabe; }
+  #after .transcript { font-size: 1rem; line-height: 1.55; color: var(--ink); }
+  #after .transcript span { display: block; }
+  #after .transcript .ump { font-style: italic; color: var(--dim); }
+  #after .transcript i.t {
+    font-family: "IBM Plex Mono", monospace; font-style: normal;
+    font-size: 0.72rem; color: var(--faint); margin-right: 0.6rem;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { --bg: #f3efe6; --ink: #1d2226; --dim: #687076; --faint: #b7b2a8; --water: #e2e6e6; }
+    :root:not([data-theme="dark"]) #intro p, :root:not([data-theme="dark"]) #after p { color: #3b4146; }
+    :root:not([data-theme="dark"]) footer { border-color: #ddd6c8; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div id="intro">
+    <h1>Six minutes</h1>
+    <p>A two-thousand-metre race in an eight, told by the cox, at the speed it happens. Each call appears when it is made. In between there is only the boat.</p>
+    <p>It can't be paused or skipped. If you leave the tab, the race goes on without you, as races do.</p>
+    <p class="small">About seven minutes in all, with the minute at the start and the one after the finish. The words are written down at the end.</p>
+    <p><button id="go">Sit ready</button><label><input type="checkbox" id="snd"> a quiet knock at each catch</label></p>
+  </div>
+  <div id="lines" aria-live="polite"></div>
+</main>
+<footer id="foot" style="display:none">
+  <div class="bar">
+    <div class="nums">
+      <span><span id="pulse"></span></span>
+      <span>time <b id="clock">0:00</b></span>
+      <span>metres <b id="metres">0</b></span>
+      <span>rate <b id="rate">–</b></span>
+      <span>stroke <b id="stroke">–</b></span>
+    </div>
+    <svg id="hulls" viewBox="0 0 1000 46" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g id="hullThem" transform="translate(0,4)"></g>
+      <g id="hullUs" transform="translate(0,26)"></g>
+    </svg>
+    <svg viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0" y="0" width="1000" height="34" fill="var(--water)"/>
+      <line x1="0" y1="17" x2="1000" y2="17" stroke="var(--faint)" stroke-dasharray="2 6"/>
+      <line x1="250" y1="0" x2="250" y2="34" stroke="var(--faint)"/>
+      <line x1="500" y1="0" x2="500" y2="34" stroke="var(--faint)"/>
+      <line x1="750" y1="0" x2="750" y2="34" stroke="var(--faint)"/>
+      <line x1="998" y1="0" x2="998" y2="34" stroke="var(--ink)" stroke-width="3"/>
+      <rect id="them" x="0" y="5" width="9" height="5" fill="var(--them)"/>
+      <rect id="us" x="0" y="24" width="9" height="5" fill="var(--us)"/>
+    </svg>
+  </div>
+</footer>
+<section id="after"></section>
+
+<script>
+// ---------- the boat: one entry per stroke ----------
+// rate plan, then distance per stroke falls a little as the rate rises,
+// so speed goes roughly as rate^0.45. K is set so the race takes about 6:04.
+const START_PERIODS = [1.05, 0.95, 1.05, 1.2, 1.3];  // three-quarter, half, three-quarter, full, full
+const START_DPS = [3.2, 4.6, 6.4, 7.8, 8.6];
+const K = 9.10;           // metres per stroke at rate 36
+function planRate(i, d) { // i = stroke number from 1
+  if (i <= 25) return 41;
+  if (i === 26) return 39;
+  if (i === 27) return 37.5;
+  if (d < 1000) return 36;
+  if (d < 1500) return 35;
+  if (d < 1560) return 35 + (d - 1500) / 30;  // the wind
+  if (d < 1750) return 37;
+  if (d < 1880) return 39.5;
+  return 42;
+}
+function buildRace() {
+  const strokes = [];
+  let t = 0.35, d = 0;    // first catch a beat after "Go"
+  for (let i = 1; d < 2000; i++) {
+    let period, dps, rate;
+    if (i <= 5) { period = START_PERIODS[i - 1]; dps = START_DPS[i - 1]; rate = Math.round(60 / period); }
+    else {
+      rate = planRate(i, d);
+      period = 60 / rate;
+      dps = K * Math.pow(36 / rate, 0.55);
+      if (d >= 1000 && d < 1090) dps *= 1.035;   // the ten at the thousand: harder, same rate
+      if (d >= 1880) dps *= 1.02;
+    }
+    strokes.push({ i, t, d, rate, period, dps });
+    t += period; d += dps;
+  }
+  // finish time: interpolate inside the last stroke
+  const last = strokes[strokes.length - 1];
+  const finish = last.t + last.period * (2000 - last.d) / last.dps;
+  return { strokes, finish };
+}
+const RACE = buildRace();
+function posAt(t) {            // metres at time t (seconds after Go)
+  if (t <= 0.35) return 0;
+  const S = RACE.strokes;
+  let lo = 0, hi = S.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m].t <= t) lo = m; else hi = m - 1; }
+  const s = S[lo];
+  return Math.min(2000, s.d + s.dps * Math.min(1, (t - s.t) / s.period));
+}
+function strokeAt(t) {
+  const S = RACE.strokes; let k = null;
+  for (const s of S) { if (s.t <= t) k = s; else break; }
+  return k;
+}
+function catchAtDistance(m) { return RACE.strokes.find(s => s.d >= m) || RACE.strokes[RACE.strokes.length - 1]; }
+
+// margin in seats (+ = we are ahead), by distance; a seat is taken as 1.5 m
+const MARGIN = [[0,0],[120,0],[250,-1],[420,-1],[560,-1.5],[800,-2.5],[1000,-2.5],[1100,0],[1240,0],[1310,-1],[1500,-1],[1600,0],[1680,0],[1790,1],[1880,1],[1960,0.3],[2000,0]];
+function marginAt(d) {
+  for (let k = 1; k < MARGIN.length; k++) {
+    if (d <= MARGIN[k][0]) {
+      const [d0, m0] = MARGIN[k - 1], [d1, m1] = MARGIN[k];
+      return m0 + (m1 - m0) * (d - d0) / (d1 - d0);
+    }
+  }
+  return 0;
+}
+
+// the two hulls, close up: 17.5 m long, our bow fixed at x = 760 px, 22 px per metre
+const PXM = 22, HULL = 17.5;
+function drawHull(g, colour) {
+  const L = HULL * PXM;
+  let h = '<path d="M0,8 Q' + (L*0.08) + ',0 ' + (L*0.5) + ',1 L' + L + ',8 L' + (L*0.5) + ',15 Q' + (L*0.08) + ',16 0,8 Z" fill="none" stroke="' + colour + '" stroke-width="1.5"/>';
+  for (let k = 0; k < 8; k++) h += '<circle cx="' + (L*0.18 + k*L*0.09) + '" cy="8" r="2.6" fill="' + colour + '"/>';
+  h += '<circle cx="' + (L*0.06) + '" cy="8" r="1.8" fill="none" stroke="' + colour + '"/>';
+  g.innerHTML = h;
+}
+function fmt(sec) {
+  const neg = sec < 0; sec = Math.abs(sec);
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return (neg ? "−" : "") + m + ":" + String(s).padStart(2, "0");
+}
+function split(m) {   // elapsed time at m metres, like 1:28.4
+  const T = [...Array(4000)].map((_, k) => k / 10);
+  const t = T.find(x => posAt(x) >= m);
+  const sec = t; const mm = Math.floor(sec / 60); const ss = (sec % 60).toFixed(0).padStart(2, "0");
+  return mm + ":" + ss;
+}
+
+// ---------- the cox ----------
+// anchors: t = seconds from Go; d = the catch at that distance; s = that stroke;
+// n = strokes after the previous line's stroke; w = seconds after the previous line;
+// f = seconds after the finish.  kind "u" is the umpire / the world.
+const SCRIPT = [
+  ["t", -52, "Okay. We're on the stakeboat. Hands on, eyes in the boat."],
+  ["t", -45, "Breathe out. A long one. Good."],
+  ["t", -38, "Bow pair, touch it on. Light. Light. Easy there."],
+  ["t", -30, "We're straight. Blue are still fiddling with their stern; let them."],
+  ["t", -23, "The plan. Five, twenty high, stride, settle. The third five hundred is ours."],
+  ["t", -15, "Aligner's flag is down. We're aligned."],
+  ["t", -10, "Come forward. Square blades. Sit tall."],
+  ["t", -6, "This one's ours."],
+  ["t", -2.6, "Attention.", "u"],
+  ["t", 0, "Go.", "u"],
+  ["s", 1, "Three-quarter,"],
+  ["s", 2, "half,"],
+  ["s", 3, "three-quarter,"],
+  ["s", 4, "full,"],
+  ["s", 5, "full, and up—"],
+  ["s", 6, "Twenty high! Stay up, stay up."],
+  ["s", 9, "Sharp hands."],
+  ["s", 12, "Sharp hands, quick off the finish."],
+  ["s", 15, "Ten gone. Blue are level. Level."],
+  ["s", 19, "Legs. Legs. Drive it."],
+  ["s", 23, "Stride in two—"],
+  ["n", 1, "one—"],
+  ["n", 1, "now. Lengthen."],
+  ["n", 1, "Lengthen."],
+  ["s", 29, "There. Thirty-six. That's lovely."],
+  ["d", 250, "Two-fifty gone. Blue have a seat. Fine. They went off fast; that's their plan, not ours."],
+  ["w", 9, "Seven, your shoulders are up by your ears. Drop them."],
+  ["w", 7, "Hear that? That's the run. Let it come to you."],
+  ["d", 420, "Our bow ball's on their four. Sit on it."],
+  ["d", 500, "Five hundred. {s500}. On plan."],
+  ["w", 6, "Okay. The next bit is long and I'm going to talk less. Listen to the boat."],
+  // silence
+  ["d", 760, "Another seat to them. Steady. Steady."],
+  ["w", 10, "Their stroke is rushing up the slide. I can see it from here. Let them."],
+  ["d", 900, "Push at the thousand. Be ready for it."],
+  ["d", 985, "Thousand. Halfway."],
+  ["n", 1, "Ten, legs, on this one—"],
+  ["n", 1, "one,"], ["n", 1, "two,"], ["n", 1, "three,"], ["n", 1, "four,"], ["n", 1, "five—"],
+  ["n", 1, "six, that's a seat,"], ["n", 1, "seven,"], ["n", 1, "eight, another,"], ["n", 1, "nine,"],
+  ["n", 1, "ten. We're level. Level!"],
+  ["w", 6, "Breathe. Out on the recovery."],
+  ["d", 1180, "This is the part where it goes quiet in your head. It isn't quiet in mine. I'm right here."],
+  ["d", 1235, "Their cox is calling something."],
+  ["w", 3, "Here it comes. Hold."],
+  ["w", 3, "Hold."],
+  ["w", 2, "Don't chase it."],
+  ["d", 1330, "They've taken a seat back. That's fine. That was their move, and it's spent."],
+  ["d", 1420, "Bow, I know. I know. Twenty more strokes and then it's the last five hundred and then it's over."],
+  ["d", 1490, "Five hundred to go."],
+  ["n", 2, "Wind in two—"],
+  ["n", 1, "one—"],
+  ["n", 1, "up."],
+  ["d", 1560, "Thirty-seven. Every stroke now someone in this boat wants to stop. That's allowed. Don't."],
+  ["d", 1620, "Level. We're level. I'm looking straight at their cox."],
+  ["d", 1700, "Three hundred."],
+  ["d", 1750, "Sprint in two—"],
+  ["n", 1, "one—"],
+  ["n", 1, "go. Go."],
+  ["d", 1800, "Two hundred. We've got a seat. We've got a seat."],
+  ["e", 14, "Last ten. Everything you've got left, and then the rest of it."],
+  ["e", 10, "Ten."], ["e", 8, "Eight."], ["e", 6, "Six. They're coming."], ["e", 4, "Four."], ["e", 3, "Three."], ["e", 2, "Two."], ["e", 1, "One."],
+  ["f", 0, "Beep.", "u"],
+  ["f", 1.5, "Easy there."],
+  ["f", 5, "Easy oar. Breathe. Just breathe."],
+  ["f", 14, "I don't know."],
+  ["f", 20, "I honestly don't know. Their bow ball and ours went over on the same beep."],
+  ["f", 30, "But that second thousand was the best thousand metres this boat has rowed."],
+  ["f", 40, "Sit up. Heads up. Let them see you."],
+  ["f", 50, "Bow four, paddle light. We'll hear it on the bank."],
+];
+
+function resolveScript() {
+  const out = []; let prevT = 0, prevStroke = null;
+  for (const [a, v, text, kind] of SCRIPT) {
+    let t, st = null;
+    if (a === "t") t = v;
+    else if (a === "w") t = prevT + v;
+    else if (a === "f") t = RACE.finish + v;
+    else {
+      if (a === "s") st = RACE.strokes[v - 1];
+      else if (a === "d") st = catchAtDistance(v);
+      else if (a === "n") st = RACE.strokes[prevStroke.i - 1 + v];
+      else if (a === "e") st = RACE.strokes[RACE.strokes.length - v];
+      t = st.t;
+    }
+    if (a === "w" || a === "t" || a === "f") st = strokeAt(t) || prevStroke;
+    const txt = text.replace("{s500}", split(500)).replace("{s1000}", split(1000)).replace("{s1500}", split(1500));
+    out.push({ t, text: txt, kind: kind || "c" });
+    prevT = t; prevStroke = st;
+  }
+  return out;
+}
+const LINES = resolveScript();
+const BEGIN = LINES[0].t - 2;          // seconds before Go when the page starts
+const END = RACE.finish + 62;
+
+// ---------- playing it ----------
+let t0 = null, audio = null, shown = 0, lastCatch = 0;
+const linesEl = document.getElementById("lines");
+const params = new URLSearchParams(location.search);
+
+function knock() {
+  if (!audio) return;
+  const now = audio.currentTime;
+  const o = audio.createOscillator(), g = audio.createGain(), f = audio.createBiquadFilter();
+  o.type = "triangle"; o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(70, now + 0.12);
+  f.type = "lowpass"; f.frequency.value = 600;
+  g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.12, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+  o.connect(f); f.connect(g); g.connect(audio.destination); o.start(now); o.stop(now + 0.2);
+}
+
+function addLine(L, instant) {
+  const el = document.createElement("div");
+  el.className = "line" + (L.kind === "u" ? " ump" : "");
+  el.innerHTML = '<span class="when">' + (L.t < 0 ? fmt(L.t) : fmt(L.t)) + '</span>';
+  el.appendChild(document.createTextNode(L.text));
+  linesEl.appendChild(el);
+  const all = linesEl.children;
+  for (let k = 0; k < all.length; k++) {
+    const age = all.length - 1 - k;
+    all[k].classList.toggle("old", age > 0);
+    all[k].style.opacity = age === 0 ? 1 : Math.max(0, 0.62 - age * 0.09);
+  }
+  while (linesEl.children.length > 9) linesEl.removeChild(linesEl.firstChild);
+}
+
+function frame() {
+  const t = (performance.now() - t0) / 1000 + BEGIN;
+  while (shown < LINES.length && LINES[shown].t <= t) addLine(LINES[shown++]);
+  const race = Math.max(0, Math.min(t, RACE.finish));
+  const d = posAt(race);
+  const st = t > 0 ? strokeAt(Math.min(t, RACE.finish)) : null;
+  document.getElementById("clock").textContent = fmt(Math.max(t, 0) > RACE.finish ? RACE.finish : Math.max(0, t));
+  document.getElementById("metres").textContent = Math.floor(d);
+  document.getElementById("rate").textContent = st && t < RACE.finish ? Math.round(st.rate) : "–";
+  document.getElementById("stroke").textContent = st && t < RACE.finish ? st.i : (t >= RACE.finish ? RACE.strokes.length : "–");
+  if (st && t < RACE.finish && st.i !== lastCatch) {
+    lastCatch = st.i;
+    const p = document.getElementById("pulse"); p.style.transition = "none"; p.style.opacity = 1;
+    requestAnimationFrame(() => { p.style.transition = "opacity 0.5s ease"; p.style.opacity = 0.15; });
+    knock();
+  }
+  const them = Math.max(0, d - marginAt(d) * 1.5);
+  const bowX = 760, L = HULL * PXM;
+  document.getElementById("hullUs").setAttribute("transform", "translate(" + (bowX - L) + ",26)");
+  document.getElementById("hullThem").setAttribute("transform", "translate(" + (bowX - L - marginAt(d) * 1.5 * PXM) + ",4)");
+  document.getElementById("us").setAttribute("x", (d / 2000) * 990);
+  document.getElementById("them").setAttribute("x", (Math.min(2000, them) / 2000) * 990);
+  if (t < END) requestAnimationFrame(frame); else finish();
+}
+
+function finish() {
+  const after = document.getElementById("after");
+  const words = LINES.map(L => L.text).join(" ").split(/\s+/).length;
+  const readSec = Math.round(words / 238 * 60);
+  let html = "<p>The race took " + fmt(RACE.finish) + " and " + RACE.strokes.length + " strokes. So did this.</p>";
+  html += "<p>Here are all the words again. There are " + words + " of them, which most people read in about " + readSec + " seconds. That's the race without the rowing.</p>";
+  html += '<div class="transcript">' + LINES.map(L =>
+    '<span class="' + (L.kind === "u" ? "ump" : "") + '"><i class="t">' + fmt(L.t) + "</i>" + L.text.replace(/</g, "&lt;") + "</span>").join("") + "</div>";
+  after.innerHTML = html;
+  after.style.display = "block";
+  after.scrollIntoView({ behavior: "smooth" });
+}
+
+document.getElementById("go").addEventListener("click", () => {
+  if (document.getElementById("snd").checked) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  drawHull(document.getElementById("hullUs"), "var(--us)");
+  drawHull(document.getElementById("hullThem"), "var(--them)");
+  document.getElementById("intro").remove();
+  document.getElementById("foot").style.display = "block";
+  // ?at=seconds jumps in: it exists so I could take the preview picture. Using it is cheating, which is allowed.
+  const at = parseFloat(params.get("at"));
+  t0 = performance.now() - (isNaN(at) ? 0 : (at - BEGIN) * 1000);
+  requestAnimationFrame(frame);
+});
+window.SIX = { RACE, LINES, posAt, marginAt };
+</script>
+</body>
+</html>
