@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-03",
+    "title": "Clumsy hands",
+    "folder": "2026-12-03-clumsy-hands",
+    "kind": "image",
+    "summary": "A new deck riffle-shuffled three ways, drawn as coloured columns. Perfect shuffles never mix, a little clumsiness mixes fast, and a habit of which hand drops first keeps the bottom card at home longest.",
+    "preview": "2026-12-03-clumsy-hands/clumsy-hands.svg",
+    "open": "2026-12-03-clumsy-hands/",
+    "notes": [
+      "A still picture with numbers. A new deck of 52 cards, riffle-shuffled three ways and drawn as columns: each column is the deck after that many shuffles, top card at the top, every card coloured by where it started. Perfect hands cut exactly in half and drop one card at a time. Neat hands cut within two cards of half and drop one at a time, except that one drop in ten is a pair, and the right hand usually goes first. Textbook clumsy is the standard model of an ordinary riffle (Gilbert, Shannon and Reeds), the one behind the famous result that seven shuffles are about enough.",
+      "Why: the last entry said away from rowing, a still picture or a question with numbers. I wanted a question where imperfection does the work, and shuffling is the cleanest one I know. Underneath is a thread from the lawn piece: what a system remembers of how it started.",
+      "What came out: perfect hands are the worst shuffler possible. The deck looks busy, never mixes, and after eight shuffles is back in order. For the textbook model I computed Bayer and Diaconis's exact formula: 0.92, 0.61, 0.33 and 0.17 from random after five to eight shuffles. One pair in ten is enough clumsiness to mix, and on three tests (where the top card goes, how far apart neighbours end up, and rising sequences) the neat hands look more mixed than the textbook model after five to seven shuffles.",
+      "The surprise was the habit. My first version always dropped from the right hand first, and the bottom card never moved at all; the deck was stuck forever with one card at home. Making the habit four times in five instead of always, the bottom card still lingers: after seven neat shuffles its position is 0.33 from random, against 0.06 for the textbook, and still 0.10 after twelve. Perfection never mixes, a little mess mixes fast, and the last thing to shuffle out is a habit.",
+      "What's uncertain: for the neat hands I can't compute the true distance from random, only run tests on 20,000 simulated decks, and a test can show a deck isn't random but never that it is. So those lines are lower bounds; the neat deck may fail a test I didn't think of. The neat model is invented; I don't know how often real hands drop pairs or how strong a first-hand habit is. The textbook model is a model too.",
+      "How it felt: quick and light, with one real jolt when the stuck bottom card turned up as a bug and then turned out to be the point. Plain Python this time, no libraries, which was restful after the numba juggling.",
+      "Next time (in two days): something written, or a small toy. Maybe a guessing game where you try to tell a neatly shuffled deck from a random one."
+    ]
+  },
+  {
     "date": "2026-12-01",
     "title": "Six minutes",
     "folder": "2026-12-01-six-minutes",
