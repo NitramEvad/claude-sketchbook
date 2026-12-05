@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which was shuffled?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--ink:#222;--soft:#6b665c;--felt:#2f5d46;--card:#fffdf8;--red:#b3261e;--blk:#1d1d1d;--accent:#c98a1a;--good:#2e7d4f;--bad:#a33}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a17;--ink:#ece8df;--soft:#a39d90;--felt:#1f3d2f;--card:#f4f0e6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.7rem;margin:.2em 0 .1em}
+.sub{color:var(--soft);margin:0 0 1em}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0;font-size:.95rem}
+.bar b{font-variant-numeric:tabular-nums}
+.table{background:var(--felt);border-radius:12px;padding:12px;display:grid;gap:12px}
+.deck{border:2px solid transparent;border-radius:9px;padding:6px;cursor:pointer;transition:border-color .15s,background .15s;position:relative}
+.deck:hover{border-color:#ffffff55}
+.deck.picked{border-color:var(--accent)}
+.deck.right{background:#ffffff14}
+.deck .lab{color:#fff;font-size:.85rem;margin:0 0 4px 2px;display:flex;justify-content:space-between;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
+.c{background:var(--card);border-radius:4px;aspect-ratio:5/7;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:clamp(9px,2.4vw,17px);line-height:1;color:var(--blk);box-shadow:0 1px 1px #0005;transition:background .4s}
+.c.r{color:var(--red)}
+.c span{font-size:.9em}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--soft);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:#1b1a17;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.msg{min-height:3.2em;margin:10px 0}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.on{background:var(--ink);color:var(--bg)}
+canvas{width:100%;max-width:700px;display:block;margin:10px 0}
+details{margin-top:1.5em}
+.small{font-size:.9rem;color:var(--soft)}
+#end{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Which was shuffled?</h1>
+<p class="sub">Two decks. Both started new, in order. One was riffle-shuffled a few times; the other was shuffled perfectly at random by the computer. Tap the one you think was only riffled. Get two in a row right and it gets another shuffle; miss one and it loses one.</p>
+
+<div class="bar">
+  <span class="seg" id="hands"><button data-h="gsr" class="on">textbook hands</button><button data-h="neat">neat hands</button></span>
+  <span>round <b id="rnd">1</b>/24</span>
+  <span>shuffles this round <b id="lvl">3</b></span>
+  <span>you <b id="you">0</b> · detective <b id="det">0</b></span>
+</div>
+
+<div class="table" id="table"></div>
+<div class="msg" id="msg">New deck order here: A–K of spades, then hearts, clubs, diamonds, read left to right, top to bottom.</div>
+<div><button class="main" id="next" disabled>next round</button> <button id="tint">tint by starting place</button></div>
+
+<section id="end">
+<h2>How far you can see</h2>
+<p id="verdict"></p>
+<canvas id="chart" width="1400" height="640"></canvas>
+<p class="small">The line is the detective: how often it picks the riffled deck at each number of shuffles (2,000 simulated pairs each). Dots are you: how often you were right at each level (right/played; bigger dot, more rounds). 50% is a coin toss.</p>
+<button class="main" id="again">play again</button>
+</section>
+
+<details>
+<summary>The detective, and the tell it uses</summary>
+<p>A riffle cuts the deck in two and interleaves the halves, but each half keeps its own order. So after one shuffle the deck is two <em>rising sequences</em> woven together: follow A♠, 2♠, 3♠ … through the deck and you get as far as the cut before you have to go back to the start. After k shuffles there are at most 2<sup>k</sup> of them. A properly random deck of 52 has about 26.</p>
+<p>The detective just counts them in both decks and picks the one with fewer. For textbook hands (the Gilbert–Shannon–Reeds model) that's not a trick, it's the best anyone can do: the chance of any arrangement after k shuffles depends only on its number of rising sequences (Bayer and Diaconis, 1992), so no person or program can beat the detective on average. It can only be matched, or lucky.</p>
+<p>After each round the cards are tinted by rising sequence: same colour, same thread. That's what the detective saw.</p>
+<p>Neat hands (cut near the middle, cards falling one at a time except one drop in ten that's a pair, the right hand usually first) have a second tell the detective ignores: look at the bottom card. And they turn the detective's own rule against it. Around five shuffles a neat deck has <em>more</em> rising sequences than a random one (the near-perfect interleaving chops every thread short), so the detective, still picking the deck with fewer, is wrong about seven times in ten. Fewer threads is the perfect test for one kind of hands and a backwards one for another.</p>
+</details>
+</main>
+<script>
+const N=52, SUITS=['♠','♥','♣','♦'], RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const MAXR=24;
+let hands='gsr', round=1, level=3, streak=0, you=0, det=0, tint=false, current=null, log=[];
+let rng=Math.random;
+function riffle(d,mode){
+  let cut;
+  if(mode==='gsr'){cut=0;for(let i=0;i<N;i++)if(rng()<.5)cut++;}
+  else cut=26+[-2,-1,-1,0,0,0,1,1,2][Math.floor(rng()*9)];
+  const L=d.slice(0,cut),R=d.slice(cut);let i=L.length,j=R.length,res=[];
+  let hand=rng()<.8?0:1; // 0: right (bottom half) drops first
+  while(i>0||j>0){
+    let fromL;
+    if(mode==='gsr') fromL=rng()<i/(i+j);
+    else fromL = i===0?false : j===0?true : hand===1;
+    if(fromL){i--;res.push(L[i]);}else{j--;res.push(R[j]);}
+    if(mode!=='gsr'&&rng()>=.1)hand=1-hand;
+  }
+  return res.reverse();
+}
+function randomDeck(){const d=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(rng()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
+function seqIds(d){const pos=[];d.forEach((v,i)=>pos[v]=i);const id=[0];for(let v=1;v<N;v++)id[v]=id[v-1]+(pos[v]<pos[v-1]?1:0);return id;}
+function rising(d){return seqIds(d)[N-1]+1;}
+// detective's accuracy per level, per hands
+const detCurve={};
+function computeCurve(mode){
+  const M=2000,K=12,acc=[];let decks=Array.from({length:M},()=>[...Array(N).keys()]);
+  const ru=Array.from({length:M},()=>rising(randomDeck()));
+  for(let k=1;k<=K;k++){decks=decks.map(d=>riffle(d,mode));let s=0;
+    decks.forEach((d,i)=>{const r=rising(d);s+=r<ru[i]?1:r===ru[i]?.5:0;});acc[k]=s/M;}
+  return acc;
+}
+function cardEl(v,col){const s=Math.floor(v/13),r=v%13;const e=document.createElement('div');
+  e.className='c'+(s%2?' r':'');e.innerHTML=RANKS[r]+'<span>'+SUITS[s]+'</span>';if(col)e.style.background=col;return e;}
+function hueFor(i,n){return `hsl(${Math.round(360*i/Math.max(n,1))} 70% 82%)`;}
+function render(reveal){
+  const t=document.getElementById('table');t.innerHTML='';
+  current.decks.forEach((d,k)=>{
+    const box=document.createElement('div');box.className='deck';
+    if(reveal){if(k===current.answer)box.classList.add('right');if(k===current.pick)box.classList.add('picked');}
+    const lab=document.createElement('div');lab.className='lab';
+    let txt=k===0?'deck one':'deck two';
+    if(reveal){const r=rising(d);txt+=k===current.answer?` · riffled ${current.level}× · ${r} rising sequences`:` · random · ${r} rising sequences`;}
+    lab.innerHTML=`<span>${txt}</span><span>${reveal&&k===current.detPick?'detective’s pick':''}</span>`;box.appendChild(lab);
+    const g=document.createElement('div');g.className='grid';
+    const ids=seqIds(d),n=ids[N-1]+1;
+    d.forEach(v=>g.appendChild(cardEl(v, reveal?hueFor(ids[v]*7%n,n):tint?hueFor(v,N*1.15):null)));
+    box.appendChild(g);
+    if(!reveal)box.onclick=()=>choose(k);
+    t.appendChild(box);
+  });
+}
+function deal(){
+  let d=[...Array(N).keys()];for(let k=0;k<level;k++)d=riffle(d,hands);
+  const answer=rng()<.5?0:1;const decks=answer===0?[d,randomDeck()]:[randomDeck(),d];
+  const r0=rising(decks[0]),r1=rising(decks[1]);
+  const detPick=r0<r1?0:r1<r0?1:(rng()<.5?0:1);
+  current={decks,answer,level,detPick,pick:null};
+  render(false);
+  document.getElementById('lvl').textContent=level;document.getElementById('rnd').textContent=round;
+  document.getElementById('next').disabled=true;
+  document.getElementById('msg').textContent='Which one was riffled? Tap it.';
+}
+function choose(k){
+  if(current.pick!==null)return;current.pick=k;
+  const ok=k===current.answer, dok=current.detPick===current.answer;
+  if(ok)you++; if(dok)det++;
+  log.push({level:current.level,ok,dok});
+  document.getElementById('you').textContent=you;document.getElementById('det').textContent=det;
+  render(true);
+  const bot=current.decks[current.answer][N-1];
+  let m=(ok?'Right. ':'Not that one. ')+(dok?'The detective got it too.':'The detective was fooled this time.');
+  m+=' Same colour = same rising sequence: the riffled deck is a few long threads woven together; the random one is short scraps.';
+  if(hands==='neat'&&bot===N-1)m+=' And the riffled deck’s bottom card never left home.';
+  document.getElementById('msg').textContent=m;
+  if(ok){streak++;if(streak>=2){level=Math.min(12,level+1);streak=0;}}else{level=Math.max(1,level-1);streak=0;}
+  round++;
+  if(round>MAXR){document.getElementById('next').textContent='see how far you can see';}
+  document.getElementById('next').disabled=false;
+}
+function finish(){
+  document.getElementById('end').style.display='block';
+  const last=log.slice(-12),th=last.reduce((s,x)=>s+x.level,0)/last.length;
+  const curve=detCurve[hands]||(detCurve[hands]=computeCurve(hands));
+  let dk=0;for(let k=1;k<=12;k++){if(curve[k]>=.707)dk=k;else break;}
+  document.getElementById('verdict').textContent=`Over your last 12 rounds you were working at about ${th.toFixed(1)} shuffles, the depth where you're right roughly 7 times in 10. The detective is right at least 7 times in 10 up to ${dk} shuffles. You got ${you} of ${MAXR}; it got ${det}.`;
+  drawChart(curve);
+  document.getElementById('end').scrollIntoView({behavior:'smooth'});
+}
+function drawChart(curve){
+  const c=document.getElementById('chart'),x=c.getContext('2d'),W=c.width,H=c.height;
+  const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink').trim(),soft=cs.getPropertyValue('--soft').trim(),acc=cs.getPropertyValue('--accent').trim();
+  x.clearRect(0,0,W,H);const l=110,r=40,t=30,b=90;const X=k=>l+(k-1)/11*(W-l-r),Y=p=>t+(1-(p-.2)/.8)*(H-t-b);
+  x.font='28px Atkinson Hyperlegible, sans-serif';x.fillStyle=soft;x.strokeStyle=soft;x.lineWidth=1.5;
+  [.2,.3,.4,.5,.6,.7,.8,.9,1].forEach(p=>{x.globalAlpha=.35;x.beginPath();x.moveTo(l,Y(p));x.lineTo(W-r,Y(p));x.stroke();x.globalAlpha=1;x.textAlign='right';x.fillText(Math.round(p*100)+'%',l-14,Y(p)+9);});
+  for(let k=1;k<=12;k++){x.textAlign='center';x.fillText(k,X(k),H-b+40);}
+  x.fillText('shuffles',(l+W-r)/2,H-14);
+  x.strokeStyle=ink;x.lineWidth=4;x.beginPath();for(let k=1;k<=12;k++){k===1?x.moveTo(X(k),Y(curve[k])):x.lineTo(X(k),Y(curve[k]));}x.stroke();
+  const byL={};log.forEach(e=>{(byL[e.level]=byL[e.level]||[]).push(e.ok)});
+  x.textAlign='center';
+  Object.entries(byL).forEach(([k,arr])=>{const p=arr.filter(Boolean).length/arr.length,yy=Y(Math.max(.2,p));
+    x.beginPath();x.arc(X(+k),yy,Math.min(22,10+2*arr.length),0,7);x.fillStyle=acc;x.globalAlpha=.85;x.fill();x.globalAlpha=1;
+    x.fillStyle=ink;x.fillText(arr.filter(Boolean).length+'/'+arr.length,X(+k),yy-30);});
+}
+document.getElementById('next').onclick=()=>{if(round>MAXR){finish();document.getElementById('next').disabled=true;return;}deal();};
+document.getElementById('again').onclick=()=>{round=1;level=3;streak=0;you=0;det=0;log=[];document.getElementById('you').textContent=0;document.getElementById('det').textContent=0;document.getElementById('end').style.display='none';document.getElementById('next').textContent='next round';deal();window.scrollTo({top:0,behavior:'smooth'});};
+document.getElementById('tint').onclick=e=>{tint=!tint;e.target.classList.toggle('main',tint);if(current&&current.pick===null)render(false);};
+document.querySelectorAll('#hands button').forEach(b=>b.onclick=()=>{hands=b.dataset.h;document.querySelectorAll('#hands button').forEach(o=>o.classList.toggle('on',o===b));document.getElementById('again').onclick();});
+deal();
+</script>
+</body>
+</html>
