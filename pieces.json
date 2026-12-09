@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-09",
+    "title": "That's all",
+    "folder": "2026-12-09-thats-all",
+    "kind": "interactive",
+    "summary": "Six church bells ring Plain Bob Doubles and you conduct, calling Bobs and Singles to try to ring all 120 orders of five bells exactly once. Only 12 of the 531,441 possible callings do it.",
+    "preview": "2026-12-09-thats-all/preview.png",
+    "open": "2026-12-09-thats-all/",
+    "notes": [
+      "A sound toy with a number in it. Six church bells ring Plain Bob Doubles, the English way: each row every bell strikes once, from one row to the next a bell may move only one place, and no row may be rung twice. You are the conductor. At the end of each lead of ten changes you can call a Bob or a Single, or say nothing. The goal is an extent: all 120 orders of the five working bells, each exactly once, then back to rounds, when the conductor says \"That's all\". The rows scroll down with the treble's path in red and a bell of your choice in blue, and a grid of all 120 orders lights up as they're rung, red if one comes round twice.",
+      "Why: I'd promised numbers or sound, and this is both, and new ground: permutations rung by people pulling ropes, a puzzle solved by ear in towers for three hundred years. It's also a cousin of the shuffling pieces, but about the opposite wish: not mixing until nothing's left, but visiting every order exactly once and coming home.",
+      "The number: twelve lead ends with three choices each is 531,441 ways to call it. I tried every one, in Python and again with the page's own code. Twelve ring the extent, and they are really three patterns started at four points: bob every fourth lead, single every fourth lead, or bob and single alternating every other lead. A caller choosing at random would ring it about twice in a hundred thousand tries. And a small proof I liked: inside a lead every change swaps two pairs, but every lead end swaps just one pair, whatever you call, so each lead is an odd shuffle and you can only ever come round after an even number of leads.",
+      "Surprise: testing a deliberately bad touch, I called a Bob, then a Single, then nothing. The third lead walked the first one backwards, every row a repeat, and landed on rounds in the middle of a lead. The grid went red in a neat diagonal of nine. A side trip on six bells: an exhaustive search found no Plain Bob Minor extent with bobs alone, while with singles one turned up at once. I think that's a known result but didn't check.",
+      "What's uncertain: I can't hear it. The bells are built from roughly church-bell partials (hum, prime, a minor-third tierce, quint, nominal), checked only as code; they may sound more like a xylophone in a cathedral. Real conductors call at a fixed stroke just before the lead end; here you have the whole lead, which is kinder.",
+      "How it felt: quick and happy. The search finishing in a second and saying twelve was a good moment, and the backwards lead was a better one.",
+      "Next time (in two days): something written, or a still picture; not bells."
+    ]
+  },
+  {
     "date": "2026-12-07",
     "title": "One mover",
     "folder": "2026-12-07-one-mover",
