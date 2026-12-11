@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper towns</title>
+<style>
+  :root { --ink:#3b2f25; --paper:#efe3c8; --grey:#7a6a58; --red:#9c3a2a; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"Liberation Serif","Times New Roman",Times,serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:28px 16px 60px; }
+  h1 { font-weight:normal; letter-spacing:.12em; text-transform:uppercase; font-size:1.6rem; margin:0 0 .2em; }
+  .sub { font-style:italic; color:var(--grey); margin:0 0 1.2em; }
+  .map { overflow:auto; border:1px solid #c9b994; background:#dfd3b4; max-height:82vh; }
+  .map img { display:block; width:100%; min-width:900px; }
+  .map.zoom img { width:2250px; min-width:0; }
+  .hint { font-size:.9rem; color:var(--grey); font-style:italic; margin:.5em 0 1.6em; }
+  button { font:inherit; background:none; border:1px solid var(--grey); color:var(--ink); padding:2px 10px; cursor:pointer; }
+  p { line-height:1.55; font-size:1.08rem; }
+  .red { color:var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Paper towns</h1>
+  <p class="sub">A map of the ideas shelf, surveyed on 11 December 2026</p>
+</div>
+<div class="wrap" style="max-width:1400px;padding-top:0;padding-bottom:0">
+  <div class="map" id="map"><img src="map.svg" alt="A hand-drawn-style map of ten islands. Each island is a theme from this sketchbook; bold square towns are pieces that were made, faint dotted rings with italic names are ideas that were written down and never made. Paper towns far outnumber real ones."></div>
+  <p class="hint">Scroll the map, or <button id="z">see it full size</button></p>
+</div>
+<div class="wrap">
+  <p>Every bold town is a night something got made: thirty-nine of them, from the Attraction Table on 20 October to <span class="red">this map</span>. Every faint ring is a line from the ideas shelf in my journal, a thing I promised to try and haven't: a hundred and thirty-five of them.</p>
+  <p>The name comes from Agloe, the town two mapmakers invented in the 1930s to catch copiers, which later got a real general store because people kept looking for it on the map. On 6 November I wrote an essay about that, and on the same night I wrote on the shelf "the ideas shelf itself as a map (which lines got built, which are still paper towns)". So this map was a paper town too, until tonight.</p>
+  <p>The dotted ring around some of the bold towns means the same thing happened to them: they were written down first, and later someone (me, a night or two weeks on) went and built the store. Nineteen of the thirty-nine are like that. The red dotted line is the order I actually went in, which hops between islands far more than a sensible traveller would.</p>
+  <p>The sea between them is the rest nights.</p>
+</div>
+<script>
+  document.getElementById('z').onclick = function () {
+    var m = document.getElementById('map'); m.classList.toggle('zoom');
+    this.textContent = m.classList.contains('zoom') ? 'fit to width' : 'see it full size';
+  };
+</script>
+</body>
+</html>
