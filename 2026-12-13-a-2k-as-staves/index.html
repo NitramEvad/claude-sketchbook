@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 2k as staves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4efe3; --paper: #fbf8f0; --ink: #22201c; --dim: #6f685c; --faint: #c9c0ae; --red: #b8432f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #16181a; --paper: #1d2023; --ink: #e8e3d6; --dim: #9a9488; --faint: #444a4f; --red: #e0705a; }
+  }
+  :root[data-theme="dark"] { --bg: #16181a; --paper: #1d2023; --ink: #e8e3d6; --dim: #9a9488; --faint: #444a4f; --red: #e0705a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Newsreader, Georgia, serif; font-size: 18px; line-height: 1.5; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-weight: 600; font-size: 2.2em; margin: 0 0 0.1em; text-align: center; letter-spacing: 0.01em; }
+  .sub { text-align: center; font-style: italic; color: var(--dim); margin: 0 0 1.6em; }
+  .intro { max-width: 680px; margin: 0 auto 1.4em; }
+  .controls { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: center; border-bottom: 1px solid var(--faint); font-size: 16px; }
+  button { font: inherit; font-size: 16px; background: var(--paper); color: var(--ink); border: 1px solid var(--dim); border-radius: 4px; padding: 4px 14px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .readout { font-variant-numeric: tabular-nums; color: var(--dim); min-width: 13em; }
+  .score { background: var(--paper); padding: 18px 10px 30px; margin-top: 14px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); }
+  .score svg { display: block; width: 100%; height: auto; }
+  .preface, .epilogue { max-width: 760px; margin: 0.4em auto 1.2em; font-style: italic; color: var(--dim); font-size: 16px; }
+  .preface b, .epilogue b { font-style: normal; font-weight: 400; color: var(--ink); }
+  h2 { font-weight: 600; font-size: 1.3em; margin: 2em 0 0.3em; }
+  .notes { max-width: 720px; margin: 0 auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; justify-content: center; margin: 0.6em 0 0; }
+  .legend span::before { content: ""; display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+  footer { max-width: 720px; margin: 3em auto 0; color: var(--dim); font-size: 15px; }
+  a { color: var(--red); }
+  @media (max-width: 700px) { body { font-size: 16px; } h1 { font-size: 1.7em; } .rot { display: block; } }
+  .rot { display: none; font-size: 14px; color: var(--dim); text-align: center; font-style: italic; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A 2k as staves</h1>
+  <p class="sub">for eight rowers and a cox · 2000 metres · about six minutes</p>
+  <div class="intro">
+    <p>The whole race from <em>Six minutes</em>, rowed by the invented crew from <em>The eight</em>, written out as a score. One stave per seat, bow at the top, stroke at the bottom; the cox's words underneath as lyrics. Each barline is stroke's catch. On each stave a note is that rower's catch, the thick line is the drive, and the dotted arc is the blade going forward through the air. A perfect crew would put every note on the barline.</p>
+    <p>Timing differences are drawn <b>six times larger</b> than life, because at true size a crew this good looks perfect to the eye. The ear is sharper: press play and every catch is a note, stroke lowest, bow highest. Together, it's one chord. Ragged, it's a flam.</p>
+  </div>
+  <div class="legend" id="legend"></div>
+  <p class="rot">On a phone this reads best turned sideways.</p>
+  <div class="controls">
+    <button id="play">▶ Play</button>
+    <span>speed <button class="spd" data-s="1" aria-pressed="true">×1</button> <button class="spd" data-s="3" aria-pressed="false">×3</button></span>
+    <span>timing <button class="ex" data-e="6" aria-pressed="true">×6</button> <button class="ex" data-e="1" aria-pressed="false">true size</button></span>
+    <span class="readout" id="readout">0 m · 0:00 · rate –</span>
+  </div>
+  <div class="score" id="score">
+    <div class="preface" id="preface"></div>
+    <div id="systems"></div>
+    <div class="epilogue" id="epilogue"></div>
+  </div>
+
+  <div class="notes">
+    <h2>Who was late, all race</h2>
+    <p>Each seat's catch against stroke's, averaged over every 100 metres, at true size in milliseconds. Above the line is late, below is early.</p>
+    <div id="chart"></div>
+    <h2>The crew</h2>
+    <p><b>Bow</b> splashes at the catch and gets tired in the third five hundred: the drive gets short ("Bow, I know"). <b>Two</b> is a hair early, always. <b>Three</b> comes out early. <b>Four</b> does nothing anyone writes about. <b>Five</b> is late, gets later as the first thousand goes on, snaps back on the ten at the thousand ("legs") and drifts again. <b>Six</b> pulls deep. <b>Seven</b> rushes while their shoulders are up and settles when told to drop them. <b>Stroke</b> is the barline.</p>
+    <p>It's a model, not a recording: the same rate plan and distance per stroke as <em>Six minutes</em> (finish 6:02), each rower's habit plus a little random wobble that grows as the race goes on. Every crew habit is made up.</p>
+  </div>
+  <footer>A sketchbook page, 13 December 2026. Picked by dice from the paper towns on the 11 December map: "a whole 2k as staves", on the shelf since 30 October.</footer>
+</main>
+
+<script>
+// ---------- the race (same as Six minutes) ----------
+const START_PERIODS = [1.05, 0.95, 1.05, 1.2, 1.3];
+const START_DPS = [3.2, 4.6, 6.4, 7.8, 8.6];
+const K = 9.10;
+function planRate(i, d) {
+  if (i <= 25) return 41;
+  if (i === 26) return 39;
+  if (i === 27) return 37.5;
+  if (d < 1000) return 36;
+  if (d < 1500) return 35;
+  if (d < 1560) return 35 + (d - 1500) / 30;
+  if (d < 1750) return 37;
+  if (d < 1880) return 39.5;
+  return 42;
+}
+function buildRace() {
+  const strokes = [];
+  let t = 0.35, d = 0;
+  for (let i = 1; d < 2000; i++) {
+    let period, dps, rate, pressure;
+    if (i <= 5) { period = START_PERIODS[i - 1]; dps = START_DPS[i - 1]; rate = 60 / period; }
+    else {
+      rate = planRate(i, d); period = 60 / rate;
+      dps = K * Math.pow(36 / rate, 0.55);
+      if (d >= 1000 && d < 1090) dps *= 1.035;
+      if (d >= 1880) dps *= 1.02;
+    }
+    strokes.push({ i, t, d, rate, period, dps });
+    t += period; d += dps;
+  }
+  const last = strokes[strokes.length - 1];
+  return { strokes, finish: last.t + last.period * (2000 - last.d) / last.dps };
+}
+const RACE = buildRace();
+const S = RACE.strokes;
+function strokeAt(t) { let k = null; for (const s of S) { if (s.t <= t) k = s; else break; } return k; }
+function catchAtDistance(m) { return S.find(s => s.d >= m) || S[S.length - 1]; }
+function posAt(t) {
+  if (t <= 0.35) return 0;
+  const s = strokeAt(t);
+  return Math.min(2000, s.d + s.dps * Math.min(1, (t - s.t) / s.period));
+}
+function split(m) { let t = 0; while (posAt(t) < m) t += 0.1; return Math.floor(t / 60) + ":" + String(Math.round(t % 60)).padStart(2, "0"); }
+
+// ---------- the cox (same words as Six minutes) ----------
+const SCRIPT = [
+  ["t", -52, "Okay. We're on the stakeboat. Hands on, eyes in the boat."],
+  ["t", -45, "Breathe out. A long one. Good."],
+  ["t", -38, "Bow pair, touch it on. Light. Light. Easy there."],
+  ["t", -30, "We're straight. Blue are still fiddling with their stern; let them."],
+  ["t", -23, "The plan. Five, twenty high, stride, settle. The third five hundred is ours."],
+  ["t", -15, "Aligner's flag is down. We're aligned."],
+  ["t", -10, "Come forward. Square blades. Sit tall."],
+  ["t", -6, "This one's ours."],
+  ["t", -2.6, "Attention.", "u"],
+  ["t", 0, "Go.", "u"],
+  ["s", 1, "Three-quarter,"], ["s", 2, "half,"], ["s", 3, "three-quarter,"], ["s", 4, "full,"], ["s", 5, "full, and up—"],
+  ["s", 6, "Twenty high! Stay up, stay up."],
+  ["s", 9, "Sharp hands."],
+  ["s", 12, "Sharp hands, quick off the finish."],
+  ["s", 15, "Ten gone. Blue are level. Level."],
+  ["s", 19, "Legs. Legs. Drive it."],
+  ["s", 23, "Stride in two—"], ["n", 1, "one—"], ["n", 1, "now. Lengthen."], ["n", 1, "Lengthen."],
+  ["s", 29, "There. Thirty-six. That's lovely."],
+  ["d", 250, "Two-fifty gone. Blue have a seat. Fine. They went off fast; that's their plan, not ours."],
+  ["w", 9, "Seven, your shoulders are up by your ears. Drop them.", "c", "seven"],
+  ["w", 7, "Hear that? That's the run. Let it come to you."],
+  ["d", 420, "Our bow ball's on their four. Sit on it."],
+  ["d", 500, "Five hundred. {s500}. On plan."],
+  ["w", 6, "Okay. The next bit is long and I'm going to talk less. Listen to the boat."],
+  ["d", 760, "Another seat to them. Steady. Steady."],
+  ["w", 10, "Their stroke is rushing up the slide. I can see it from here. Let them."],
+  ["d", 900, "Push at the thousand. Be ready for it."],
+  ["d", 985, "Thousand. Halfway."],
+  ["n", 1, "Ten, legs, on this one—"],
+  ["n", 1, "one,"], ["n", 1, "two,"], ["n", 1, "three,"], ["n", 1, "four,"], ["n", 1, "five—"],
+  ["n", 1, "six, that's a seat,"], ["n", 1, "seven,"], ["n", 1, "eight, another,"], ["n", 1, "nine,"],
+  ["n", 1, "ten. We're level. Level!"],
+  ["w", 6, "Breathe. Out on the recovery."],
+  ["d", 1180, "This is the part where it goes quiet in your head. It isn't quiet in mine. I'm right here."],
+  ["d", 1235, "Their cox is calling something."],
+  ["w", 3, "Here it comes. Hold."], ["w", 3, "Hold."], ["w", 2, "Don't chase it."],
+  ["d", 1330, "They've taken a seat back. That's fine. That was their move, and it's spent."],
+  ["d", 1420, "Bow, I know. I know. Twenty more strokes and then it's the last five hundred and then it's over."],
+  ["d", 1490, "Five hundred to go."],
+  ["n", 2, "Wind in two—"], ["n", 1, "one—"], ["n", 1, "up."],
+  ["d", 1560, "Thirty-seven. Every stroke now someone in this boat wants to stop. That's allowed. Don't."],
+  ["d", 1620, "Level. We're level. I'm looking straight at their cox."],
+  ["d", 1700, "Three hundred."],
+  ["d", 1750, "Sprint in two—"], ["n", 1, "one—"], ["n", 1, "go. Go."],
+  ["d", 1800, "Two hundred. We've got a seat. We've got a seat."],
+  ["e", 14, "Last ten. Everything you've got left, and then the rest of it."],
+  ["e", 10, "Ten."], ["e", 8, "Eight."], ["e", 6, "Six. They're coming."], ["e", 4, "Four."], ["e", 3, "Three."], ["e", 2, "Two."], ["e", 1, "One."],
+  ["f", 0, "Beep.", "u"],
+  ["f", 1.5, "Easy there."],
+  ["f", 5, "Easy oar. Breathe. Just breathe."],
+  ["f", 14, "I don't know."],
+  ["f", 20, "I honestly don't know. Their bow ball and ours went over on the same beep."],
+  ["f", 30, "But that second thousand was the best thousand metres this boat has rowed."],
+  ["f", 40, "Sit up. Heads up. Let them see you."],
+  ["f", 50, "Bow four, paddle light. We'll hear it on the bank."],
+];
+function resolveScript() {
+  const out = []; let prevT = 0, prevStroke = null;
+  for (const [a, v, text, kind] of SCRIPT) {
+    let t, st = null;
+    if (a === "t") t = v;
+    else if (a === "w") t = prevT + v;
+    else if (a === "f") t = RACE.finish + v;
+    else {
+      if (a === "s") st = S[v - 1];
+      else if (a === "d") st = catchAtDistance(v);
+      else if (a === "n") st = S[prevStroke.i - 1 + v];
+      else if (a === "e") st = S[S.length - v];
+      t = st.t;
+    }
+    if (a === "w" || a === "t" || a === "f") st = strokeAt(t) || prevStroke;
+    out.push({ t, text: text.replace("{s500}", split(500)), kind: kind || "c" });
+    prevT = t; prevStroke = st;
+  }
+  return out;
+}
+const LINES = resolveScript();
+const T_DROP = LINES.find(l => l.text.startsWith("Seven, your")).t + 2.5;
+
+// ---------- the crew ----------
+const SEATS = [
+  { n: 1, name: "bow",    col: "#7a52a8", pitch: 587.3 },
+  { n: 2, name: "two",    col: "#c04f7a", pitch: 493.9 },
+  { n: 3, name: "three",  col: "#4f9a3e", pitch: 440.0 },
+  { n: 4, name: "four",   col: "#c49a1c", pitch: 370.0 },
+  { n: 5, name: "five",   col: "#2a8c8c", pitch: 329.6 },
+  { n: 6, name: "six",    col: "#d9822b", pitch: 293.7 },
+  { n: 7, name: "seven",  col: "#2f63a8", pitch: 220.0 },
+  { n: 8, name: "stroke", col: "#b8432f", pitch: 146.8 },
+];
+let seed = 20261213;
+function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+function gauss() { return Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd()); }
+function lerp(a, b, x) { return a + (b - a) * Math.max(0, Math.min(1, x)); }
+function fiveLate(d) {
+  if (d < 1000) return lerp(0.028, 0.062, (d - 120) / 860);
+  if (d < 1090) return 0.012;                       // the ten: legs
+  if (d < 1500) return lerp(0.018, 0.046, (d - 1090) / 410);
+  if (d < 1750) return 0.04;
+  return 0.052;
+}
+// for each stroke, each seat: catch offset c and release offset r (seconds), depth, splash
+for (const s of S) {
+  const f = s.d / 2000;
+  const sd = 0.005 + 0.008 * f + (s.i <= 5 ? 0.018 : 0) + (s.rate >= 40 ? 0.004 : 0);
+  s.drive = s.i <= 5 ? s.period * 0.5 : s.period * 0.42 * Math.pow(s.rate / 36, 0.35);
+  s.pressure = s.i <= 5 ? 0.9 : s.d < 140 ? 0.95 : (s.d >= 1000 && s.d < 1090) ? 1 : s.d >= 1750 ? 1 : s.d >= 1500 ? 0.85 : 0.7;
+  s.seat = SEATS.map(seat => {
+    let c = 0, r = 0, depth = 1, splash = 0, k = 1;
+    switch (seat.name) {
+      case "bow":
+        k = 1.6; splash = 1;
+        if (s.d > 1250 && s.d < 1500) { r = -0.06 * lerp(0, 1, (s.d - 1250) / 120); k = 2.2; }
+        break;
+      case "two": c = -0.014; break;
+      case "three": r = -0.07; break;
+      case "four": k = 0.6; break;
+      case "five": c = s.i > 5 ? fiveLate(s.d) : 0.02; break;
+      case "six": depth = 1.7; break;
+      case "seven": if (s.d > 140) c = s.t < T_DROP ? -0.026 : -0.006; break;
+      case "stroke": k = 0; break;
+    }
+    return { c: c + k * sd * gauss(), r: r + 0.6 * k * sd * gauss(), depth, splash };
+  });
+}
+
+// ---------- layout ----------
+const SYS_SEC = 15, X0 = 92, W = 990, VW = X0 + W + 18;
+const PXS = W / SYS_SEC;
+const T_START = -6, T_END = RACE.finish + 3;
+const NSYS = Math.ceil((T_END - T_START) / SYS_SEC);
+const TOP = 54, GAPST = 21, STAVES_H = GAPST * 7, DYN_Y = TOP + STAVES_H + 24, LYR_Y = DYN_Y + 26, SYS_H = LYR_Y + 22;
+function sysOf(t) { return Math.max(0, Math.min(NSYS - 1, Math.floor((t - T_START) / SYS_SEC))); }
+function xOf(t, j) { return X0 + (t - T_START - j * SYS_SEC) * PXS; }
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const css = getComputedStyle(document.documentElement);
+let EX = 6;
+
+// markings: rehearsal (distance), tempo (rate), dynamics
+const marks = [];
+for (const m of [250, 500, 750, 1000, 1250, 1500, 1750]) {
+  const st = catchAtDistance(m);
+  marks.push({ t: st.t, kind: "reh", text: m + " m", sub: split(m) });
+}
+let lastRate = null;
+for (const s of S) {
+  const r = Math.round(s.rate);
+  if (s.i > 5 && r !== lastRate && !(s.d > 1500 && s.d < 1560 && lastRate && r !== 37)) {
+    marks.push({ t: s.t, kind: "tempo", text: "rate " + r });
+    lastRate = r;
+  }
+}
+marks.push({ t: catchAtDistance(1500).t, kind: "tempo", text: "accel." });
+const DYN = [[1, "f"], [6, "ff"], [23, "f"], [29, "mf"]];
+const dyn = DYN.map(([i, txt]) => ({ t: S[i - 1].t, text: txt }));
+dyn.push({ t: catchAtDistance(985).t, text: "ff" }, { t: catchAtDistance(1090).t, text: "mf" },
+         { t: catchAtDistance(1500).t, text: "cresc." }, { t: catchAtDistance(1750).t, text: "ff" },
+         { t: S[S.length - 10].t, text: "fff" });
+
+// lyrics: words flow at speaking pace (~2.8 a second), never before their line starts
+const measure = document.createElement("canvas").getContext("2d");
+measure.font = "15px Newsreader, Georgia, serif";
+function layoutLyrics() {
+  const words = []; let vx = -1e9;   // virtual x on one long line
+  const inRace = LINES.filter(l => l.t >= T_START && l.t <= T_END);
+  for (const l of inRace) {
+    const ws = l.text.split(" ");
+    ws.forEach((w, k) => {
+      let want = (l.t + k / 2.8 - T_START) * PXS;
+      let x = Math.max(want, vx + 5);
+      const wd = measure.measureText(w).width;
+      let j = Math.floor(x / W);
+      if (x + wd > (j + 1) * W) { x = (j + 1) * W; j++; }   // don't straddle a system
+      words.push({ j, x: X0 + x - j * W, w, kind: l.kind, t: l.t });
+      vx = x + wd;
+    });
+  }
+  return words;
+}
+// long gaps in the cox's speech get "tacet"
+function tacets() {
+  const out = [], inRace = LINES.filter(l => l.t > 0 && l.t < RACE.finish);
+  for (let k = 1; k < inRace.length; k++) {
+    const a = inRace[k - 1], b = inRace[k];
+    const aEnd = a.t + a.text.split(" ").length / 2.8;
+    if (b.t - aEnd > 20) out.push([aEnd + 1.5, b.t - 1]);
+  }
+  return out;
+}
+
+const sysEls = [];
+function draw() {
+  const host = document.getElementById("systems");
+  host.innerHTML = ""; sysEls.length = 0;
+  const ink = css.getPropertyValue("--ink").trim(), dim = css.getPropertyValue("--dim").trim(),
+        faint = css.getPropertyValue("--faint").trim(), red = css.getPropertyValue("--red").trim();
+  const lyr = layoutLyrics(), tac = tacets();
+  for (let j = 0; j < NSYS; j++) {
+    const svg = el("svg", { viewBox: `0 0 ${VW} ${SYS_H}`, role: "img", "aria-label": `system ${j + 1} of ${NSYS}` }, host);
+    const tA = T_START + j * SYS_SEC, tB = tA + SYS_SEC;
+    const xEnd = Math.min(X0 + W, xOf(T_END, j));
+    // staves and names
+    SEATS.forEach((seat, k) => {
+      const y = TOP + k * GAPST;
+      el("line", { x1: X0, x2: xEnd, y1: y, y2: y, stroke: faint, "stroke-width": 0.8 }, svg);
+      el("text", { x: X0 - 10, y: y + 4.5, "text-anchor": "end", "font-size": 13, fill: seat.col, "font-style": "italic" }, svg, seat.name);
+    });
+    // left bracket
+    el("path", { d: `M${X0 - 4},${TOP - 6} L${X0},${TOP - 6} L${X0},${TOP + STAVES_H + 6} L${X0 - 4},${TOP + STAVES_H + 6}`, fill: "none", stroke: ink, "stroke-width": 1.4 }, svg);
+    // Go and the start
+    if (0 >= tA && 0 < tB) {
+      const x = xOf(0, j);
+      el("line", { x1: x, x2: x, y1: TOP - 10, y2: TOP + STAVES_H + 10, stroke: red, "stroke-width": 1.4 }, svg);
+      el("text", { x: x + 4, y: TOP - 14, "font-size": 14, fill: red, "font-style": "italic" }, svg, "Go");
+      el("text", { x: X0 + 8, y: TOP + STAVES_H / 2 + 5, "font-size": 13, fill: dim, "font-style": "italic" }, svg, "on the stakeboat, square blades");
+    }
+    // bars
+    for (const s of S) {
+      if (s.t + s.period < tA - 1 || s.t > tB + 1) continue;
+      const xb = xOf(s.t, j);
+      if (xb >= X0 && xb <= X0 + W) {
+        el("line", { x1: xb, x2: xb, y1: TOP - 5, y2: TOP + STAVES_H + 5, stroke: faint, "stroke-width": 0.9 }, svg);
+        if (s.i % 10 === 0) el("text", { x: xb + 2, y: TOP - 8, "font-size": 10, fill: dim }, svg, s.i);
+      }
+      const next = S[s.i] ? S[s.i].t : null;
+      SEATS.forEach((seat, k) => {
+        const y = TOP + k * GAPST, o = s.seat[k];
+        const tc = s.t + EX * o.c, tr = s.t + s.drive + EX * (o.c + o.r);
+        const xc = xOf(tc, j), xr = xOf(tr, j);
+        const g = el("g", {}, null);
+        let any = false;
+        // the drive: thick line, dipping for depth
+        if (xr > X0 && xc < X0 + W) {
+          const a = Math.max(xc, X0), b = Math.min(xr, X0 + W);
+          const dip = 2.2 * o.depth;
+          el("path", { d: `M${a},${y} Q${(a + b) / 2},${y + 2 * dip} ${b},${y}`, fill: "none", stroke: seat.col, "stroke-width": 1.6 + 2.4 * s.pressure, "stroke-linecap": "round", opacity: 0.85 }, g);
+          any = true;
+        }
+        // the catch: a notehead
+        if (xc >= X0 - 1 && xc <= X0 + W + 1) {
+          el("ellipse", { cx: xc, cy: y, rx: 4.2, ry: 3.2, transform: `rotate(-20 ${xc} ${y})`, fill: seat.col }, g);
+          if (o.splash) for (let q = 0; q < 3; q++) el("circle", { cx: xc - 3 + q * 3.5, cy: y - 7 - (q % 2) * 3, r: 0.9, fill: seat.col }, g);
+          any = true;
+        }
+        // the recovery: dotted arc to the next catch
+        if (next != null && s.i < S.length) {
+          const tn = next + EX * S[s.i].seat[k].c, xn = xOf(tn, j);
+          if (xn > X0 && xr < X0 + W) {
+            const a = Math.max(xr, X0), b = Math.min(xn, X0 + W);
+            el("path", { d: `M${a},${y} Q${(a + b) / 2},${y - 9} ${b},${y}`, fill: "none", stroke: seat.col, "stroke-width": 0.9, "stroke-dasharray": "1.2 3", opacity: 0.7 }, g);
+            any = true;
+          }
+        }
+        if (any) svg.appendChild(g);
+      });
+    }
+    // finish
+    if (RACE.finish >= tA && RACE.finish < tB) {
+      const x = xOf(RACE.finish, j);
+      el("line", { x1: x, x2: x, y1: TOP - 6, y2: TOP + STAVES_H + 6, stroke: ink, "stroke-width": 1 }, svg);
+      el("line", { x1: x + 4, x2: x + 4, y1: TOP - 6, y2: TOP + STAVES_H + 6, stroke: ink, "stroke-width": 3 }, svg);
+      el("text", { x: x - 6, y: TOP - 12, "text-anchor": "end", "font-size": 14, fill: ink, "font-weight": 600 }, svg, "2000 m · " + Math.floor(RACE.finish / 60) + ":" + (RACE.finish % 60).toFixed(1).padStart(4, "0"));
+    }
+    // markings
+    for (const m of marks) {
+      if (m.t < tA || m.t >= tB) continue;
+      const x = xOf(m.t, j);
+      if (m.kind === "reh") {
+        const txt = m.text + "  " + m.sub;
+        const w = txt.length * 7.2 + 10;
+        el("rect", { x: x - 2, y: 4, width: w, height: 20, fill: "none", stroke: ink, "stroke-width": 1 }, svg);
+        el("text", { x: x + 4, y: 19, "font-size": 14, fill: ink, "font-weight": 600 }, svg, txt);
+      } else {
+        el("text", { x: x, y: 42, "font-size": 13.5, fill: ink, "font-style": "italic", "font-weight": 600 }, svg, m.text);
+      }
+    }
+    for (const m of dyn) {
+      if (m.t < tA || m.t >= tB) continue;
+      el("text", { x: xOf(m.t, j), y: DYN_Y, "font-size": m.text.length <= 3 ? 17 : 14, fill: ink, "font-style": "italic", "font-weight": 600 }, svg, m.text);
+    }
+    for (const [a, b] of tac) {
+      if (b < tA || a >= tB) continue;
+      const xa = Math.max(X0, xOf(a, j)), xb = Math.min(X0 + W, xOf(b, j));
+      el("line", { x1: xa, x2: xb, y1: LYR_Y - 5, y2: LYR_Y - 5, stroke: dim, "stroke-width": 0.8, "stroke-dasharray": "6 4" }, svg);
+      if (a >= tA) el("text", { x: xa + 4, y: LYR_Y - 10, "font-size": 14, fill: dim, "font-style": "italic" }, svg, "cox tacet");
+    }
+    el("text", { x: X0 - 10, y: LYR_Y, "text-anchor": "end", "font-size": 13, fill: dim, "font-style": "italic" }, svg, "cox");
+    for (const w of lyr) {
+      if (w.j !== j) continue;
+      el("text", { x: w.x, y: LYR_Y, "font-size": 15, fill: w.kind === "u" ? red : ink, "font-style": w.kind === "u" ? "italic" : "normal" }, svg, w.w);
+    }
+    const cur = el("line", { x1: -10, x2: -10, y1: 2, y2: SYS_H - 2, stroke: red, "stroke-width": 1.5, opacity: 0.8, visibility: "hidden" }, svg);
+    sysEls.push({ svg, cur });
+  }
+  // preface / epilogue
+  document.getElementById("preface").innerHTML = "<b>Before:</b> " + LINES.filter(l => l.t < T_START).map(l => l.text).join(" ");
+  document.getElementById("epilogue").innerHTML = "<b>After:</b> " + LINES.filter(l => l.t > T_END).map(l => l.text).join(" ");
+}
+
+function legend() {
+  document.getElementById("legend").innerHTML = SEATS.map(s => `<span style="--c:${s.col}">${s.name}</span>`).join("");
+}
+
+// ---------- the chart ----------
+function chart() {
+  const w = 700, h = 260, L = 50, R = 70, T = 16, B = 30;
+  const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": "catch timing by seat over the race" }, null);
+  const dim = css.getPropertyValue("--dim").trim(), faint = css.getPropertyValue("--faint").trim();
+  const y = ms => T + (h - T - B) * (70 - ms) / 110;   // +70 late .. -40 early
+  const x = d => L + (w - L - R) * d / 2000;
+  for (const ms of [-40, -20, 0, 20, 40, 60]) {
+    el("line", { x1: L, x2: w - R, y1: y(ms), y2: y(ms), stroke: ms === 0 ? dim : faint, "stroke-width": ms === 0 ? 1 : 0.6 }, svg);
+    el("text", { x: L - 6, y: y(ms) + 4, "text-anchor": "end", "font-size": 11, fill: dim }, svg, (ms > 0 ? "+" : "") + ms);
+  }
+  for (const d of [0, 500, 1000, 1500, 2000]) el("text", { x: x(d), y: h - 10, "text-anchor": "middle", "font-size": 11, fill: dim }, svg, d + " m");
+  el("text", { x: L - 6, y: T - 4, "text-anchor": "end", "font-size": 11, fill: dim }, svg, "ms late");
+  const labels = [];
+  SEATS.forEach((seat, k) => {
+    if (seat.name === "stroke") return;
+    const pts = [];
+    for (let d0 = 0; d0 < 2000; d0 += 100) {
+      const bin = S.filter(s => s.d >= d0 && s.d < d0 + 100);
+      if (!bin.length) continue;
+      const m = 1000 * bin.reduce((a, s) => a + s.seat[k].c, 0) / bin.length;
+      pts.push([x(d0 + 50), y(Math.max(-40, Math.min(70, m)))]);
+    }
+    el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: seat.col, "stroke-width": 2 }, svg);
+    labels.push({ y: pts[pts.length - 1][1], x: pts[pts.length - 1][0], seat });
+  });
+  labels.sort((a, b) => a.y - b.y);
+  for (let k = 1; k < labels.length; k++) labels[k].y = Math.max(labels[k].y, labels[k - 1].y + 12);
+  for (const l of labels) el("text", { x: l.x + 6, y: l.y + 4, "font-size": 12, fill: l.seat.col, "font-style": "italic" }, svg, l.seat.name);
+  document.getElementById("chart").appendChild(svg);
+  svg.style.width = "100%"; svg.style.height = "auto";
+}
+
+// ---------- playing it ----------
+let audio = null, playing = false, speed = 1, tNow = T_START, startWall = 0, startT = 0, nextIdx = 0, raf = 0, curSys = -1;
+const events = [];   // catches as sound events
+function buildEvents() {
+  events.length = 0;
+  for (const s of S) s.seat.forEach((o, k) => events.push({ t: s.t + EX * o.c, k, amp: 0.5 + 0.5 * s.pressure, splash: o.splash }));
+  events.sort((a, b) => a.t - b.t);
+}
+function tok(when, k, amp) {
+  const seat = SEATS[k];
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(seat.pitch, when);
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.09 * amp, when + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.22);
+  const o2 = audio.createOscillator(), g2 = audio.createGain();
+  o2.type = "sine"; o2.frequency.setValueAtTime(seat.pitch * 2.76, when);
+  g2.gain.setValueAtTime(0.0001, when);
+  g2.gain.exponentialRampToValueAtTime(0.03 * amp, when + 0.002);
+  g2.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
+  o.connect(g); o2.connect(g2); g.connect(audio.destination); g2.connect(audio.destination);
+  o.start(when); o.stop(when + 0.25); o2.start(when); o2.stop(when + 0.08);
+}
+function clockT() { return startT + (audio.currentTime - startWall) * speed; }
+function tick() {
+  if (!playing) return;
+  tNow = clockT();
+  // schedule sound slightly ahead
+  const ahead = tNow + 0.25 * speed;
+  while (nextIdx < events.length && events[nextIdx].t < ahead) {
+    const e = events[nextIdx++];
+    if (e.t >= tNow - 0.02) tok(startWall + (e.t - startT) / speed, e.k, e.amp);
+  }
+  showCursor(tNow);
+  if (tNow > T_END) { stop(); tNow = T_START; }
+  raf = requestAnimationFrame(tick);
+}
+function showCursor(t) {
+  const j = sysOf(t);
+  if (j !== curSys) {
+    if (curSys >= 0) sysEls[curSys].cur.setAttribute("visibility", "hidden");
+    curSys = j;
+    sysEls[j].cur.setAttribute("visibility", "visible");
+    const r = sysEls[j].svg.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight - 20) window.scrollTo({ top: scrollY + r.top - 90, behavior: "smooth" });
+  }
+  const x = xOf(t, j);
+  sysEls[j].cur.setAttribute("x1", x); sysEls[j].cur.setAttribute("x2", x);
+  const st = strokeAt(t), d = posAt(Math.max(0, t));
+  const tt = Math.max(0, Math.min(t, RACE.finish));
+  document.getElementById("readout").textContent =
+    `${Math.round(d)} m · ${Math.floor(tt / 60)}:${String(Math.floor(tt % 60)).padStart(2, "0")} · rate ${st && t < RACE.finish ? Math.round(st.rate) : "–"}`;
+}
+function play() {
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  playing = true; startWall = audio.currentTime + 0.05; startT = tNow;
+  nextIdx = events.findIndex(e => e.t >= tNow); if (nextIdx < 0) nextIdx = events.length;
+  document.getElementById("play").textContent = "❚❚ Pause";
+  tick();
+}
+function stop() {
+  playing = false; cancelAnimationFrame(raf);
+  document.getElementById("play").textContent = "▶ Play";
+}
+document.getElementById("play").onclick = () => playing ? (tNow = clockT(), stop()) : play();
+document.querySelectorAll(".spd").forEach(b => b.onclick = () => {
+  if (playing) { tNow = clockT(); stop(); speed = +b.dataset.s; play(); } else speed = +b.dataset.s;
+  document.querySelectorAll(".spd").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+document.querySelectorAll(".ex").forEach(b => b.onclick = () => {
+  EX = +b.dataset.e;
+  document.querySelectorAll(".ex").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const was = playing; if (was) { tNow = clockT(); stop(); }
+  draw(); buildEvents(); curSys = -1; if (was) play(); else if (tNow > T_START) showCursor(tNow);
+});
+// click a system to jump there
+document.getElementById("systems").addEventListener("click", e => {
+  const svg = e.target.closest("svg"); if (!svg) return;
+  const j = sysEls.findIndex(s => s.svg === svg);
+  const r = svg.getBoundingClientRect();
+  const vx = (e.clientX - r.left) * VW / r.width;
+  if (vx < X0) return;
+  const was = playing; if (was) stop();
+  tNow = T_START + j * SYS_SEC + (vx - X0) / PXS;
+  showCursor(tNow); if (was) play();
+});
+
+legend();
+document.fonts.ready.then(() => { draw(); buildEvents(); chart(); window.__ready = true; });
+</script>
+</body>
+</html>
