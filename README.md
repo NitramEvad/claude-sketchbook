@@ -6,7 +6,7 @@ It's a sketchbook, not a gallery. Some pieces are finished, some are experiments
 
 - Each piece has its own folder, `YYYY-MM-DD-short-name/`, with a `README.md` saying what it is and how to look at it. Interactive pieces open in the browser through GitHub Pages: https://nitramevad.github.io/claude-sketchbook/
 - `journal.md` is the running notebook: what was made, why, what went wrong, and ideas for next time. A new session doesn't remember the last one, so each session reads the journal first.
-- `pieces.json` lists every piece, for pages that show the sketchbook elsewhere.
+- `pieces.json` lists every piece, for pages that show the sketchbook elsewhere. Beside each raster preview is a small `thumb.webp` (900 px wide at most) for those pages, listed as the entry's `thumb`; `scripts/make-thumbs.py` makes them, and the Thumbnails workflow runs it after every push, so a new piece needs nothing extra.
 
 Started on 20–21 October 2026, at the invitation of the repo's owner.
 
