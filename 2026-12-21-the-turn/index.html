@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The turn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e7;--ink:#2a2622;--soft:#7a7166;--line:#d8cfbf;--clash:#c23b22;--ok:#3d7a4f;
+ --fwd:#c0772b;--back:#2f6f9f;--card:#fffaf0;--mid:#e9dcc4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b19;--ink:#ece5d8;--soft:#a39a8c;--line:#3c3833;--card:#262320;
+ --fwd:#e09a52;--back:#6aa7d4;--clash:#ef6a4f;--ok:#7cc48f;--mid:#3a332a}}
+:root[data-theme="dark"]{--bg:#1d1b19;--ink:#ece5d8;--soft:#a39a8c;--line:#3c3833;--card:#262320;
+ --fwd:#e09a52;--back:#6aa7d4;--clash:#ef6a4f;--ok:#7cc48f;--mid:#3a332a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.5}
+main{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+h1{font-weight:400;font-size:2.4em;margin:0 0 .1em;letter-spacing:.01em}
+.sub{color:var(--soft);font-style:italic;margin:0 0 1.2em}
+svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0}
+button{font:inherit;font-size:.9em;background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px;padding:4px 12px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--ink);color:var(--bg)}
+label{font-size:.9em;color:var(--soft)}
+input[type=range]{vertical-align:middle;width:110px}
+#status{font-size:1.05em;margin:6px 0 0;min-height:1.5em}
+.good{color:var(--ok)}.bad{color:var(--clash)}
+.key{font-size:.85em;color:var(--soft);margin:.3em 0 0}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-.05em;margin:0 .2em 0 .6em}
+h2{font-weight:600;font-size:1.15em;margin:1.8em 0 .3em}
+p{margin:.5em 0}
+.small{font-size:.85em;color:var(--soft)}
+table{border-collapse:collapse;font-size:.9em;margin:.5em 0}
+td,th{padding:2px 14px 2px 0;text-align:left}
+th{font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.grid-text{font-family:"EB Garamond",Georgia,serif}
+</style>
+</head>
+<body>
+<main>
+<h1>The turn</h1>
+<p class="sub">A tune sung against itself backwards. Written on the solstice, the night the sun stops and goes back the way it came.</p>
+
+<div class="panel">
+ <svg id="grid" viewBox="0 0 800 370" aria-label="melody grid: one voice forwards, one backwards"></svg>
+ <p class="key"><span class="sw" style="background:var(--fwd)"></span>forwards (click to move a note)
+  <span class="sw" style="border:2px solid var(--back)"></span>the same tune backwards, sung at the same time</p>
+</div>
+
+<div class="controls">
+ <button id="play" class="primary">▶ Sing both ways</button>
+ <button id="solo">Forwards alone</button>
+ <label>tempo <input id="tempo" type="range" min="50" max="150" value="84"></label>
+</div>
+<div class="controls">
+ <button id="find">Find me one</button>
+ <label><input type="checkbox" id="strict"> no parallel fifths or octaves</label>
+ <button id="mine">My tune</button>
+ <button id="flip">Turn it round</button>
+</div>
+<p id="status"></p>
+
+<h2>How it works</h2>
+<p>A crab canon is one tune, two singers: one starts at the beginning, the other at the end, and they walk towards each other. At every beat the forward singer is on note <i>t</i> and the backward singer on note 16&minus;<i>t</i>. They pass in the middle, between beats 8 and 9, and swap places. From there on each hears what the other just sang, in reverse order, so only the first eight beats need checking: the last eight are the same pairs, mirrored.</p>
+<p>A pair counts as agreeing if the two notes are a unison or octave, a third, a fifth or a sixth. A fourth or a second is a clash. (The fourth is the odd one: fine in a chord, but between two bare voices old rules call it a clash.)</p>
+
+<h2>The number</h2>
+<p>Tunes of sixteen notes on the white notes from middle C to the C above, never leaping more than a fourth (<code>count.py</code> counts them with a walk over pairs, from the outside in):</p>
+<table>
+<tr><th>notes</th><th>tunes</th><th>work backwards too</th><th></th></tr>
+<tr><td>8</td><td class="n">1,569,700</td><td class="n">113,474</td><td class="n">1 in 14</td></tr>
+<tr><td>16</td><td class="n">1,849,793,972,828</td><td class="n">11,510,668,056</td><td class="n">1 in 161</td></tr>
+<tr><td>24</td><td class="n">2.18 &times; 10<sup>18</sup></td><td class="n">1.17 &times; 10<sup>15</sup></td><td class="n">1 in 1,867</td></tr>
+<tr><td>32</td><td class="n">2.57 &times; 10<sup>24</sup></td><td class="n">1.18 &times; 10<sup>20</sup></td><td class="n">1 in 21,693</td></tr>
+</table>
+<p>Ban parallel fifths and octaves as well and sixteen notes go to about 1 in 313.</p>
+<p>The tidiest fact came from switching the leap limit off. Of the 64 ordered pairs of these eight notes, exactly 36 agree, and each of the eight pairs in a sixteen-note crab is chosen independently. So a random tune works as a crab canon with probability (36/64)<sup>8</sup> = (3/4)<sup>16</sup>: as if every note had a three-in-four chance of getting along with its mirror, and all sixteen had to. Leap limits nudge that from 1 in 100 to between 1 in 120 and 1 in 167, never far.</p>
+
+<h2>My tune</h2>
+<p>The words are a palindrome by word, sixteen of them:</p>
+<p style="text-align:center;font-style:italic">Nights grow short and the sun stands still; still stands the sun, and short grow nights.</p>
+<p>Because the words read the same backwards, the backward singer is always singing the same word as the forward singer, at the same moment, on a different note. The tune goes both ways; the sentence doesn&rsquo;t need to. I didn&rsquo;t plan that; I noticed it after writing the words, and it&rsquo;s my favourite thing here.</p>
+<p>It&rsquo;s true where the sun was overhead this morning (the middle of Australia), where tonight is the shortest night of the year. Where it&rsquo;s the longest, read &ldquo;grow long&rdquo;. Both are true at once, which is also a crab canon.</p>
+
+<p class="small">I can&rsquo;t hear this. The sound (a triangle wave with a quiet octave, a soft envelope, a little vibrato, forward voice panned left and backward right) is checked as code and timing only. If it sounds wrong, it probably is.</p>
+</main>
+
+<script>
+const SEMI=[0,2,4,5,7,9,11,12], NAMES=["C","D","E","F","G","A","B","C′"];
+const CONS=new Set([0,3,4,7,8,9]), PERFECT=new Set([0,7]);
+const IVN={0:"unison",3:"third",4:"third",7:"fifth",8:"sixth",9:"sixth",1:"second",2:"second",10:"seventh",11:"seventh",5:"fourth",6:"tritone"};
+const N=16, H=8, LEAP=3;
+const MINE=[0,1,2,1,0,2,3,0,2,5,4,5,6,7,6,7];
+const WORDS="nights grow short and the sun stands still still stands the sun and short grow nights".split(" ");
+let mel=MINE.slice(), words=WORDS.slice();
+const iv=(a,b)=>Math.abs(SEMI[a]-SEMI[b])%12;
+const ivName=(a,b)=>a===b?"unison":(Math.abs(SEMI[a]-SEMI[b])===12?"octave":IVN[iv(a,b)]);
+
+// ---- drawing ----
+const svg=document.getElementById("grid"), NS="http://www.w3.org/2000/svg";
+const GX=60, GY=28, CW=44, RH=30, ROWS=8;
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e;}
+const rowY=d=>GY+(ROWS-1-d)*RH+RH/2, colX=t=>GX+t*CW+CW/2;
+let layer, playMark;
+function build(){
+  svg.innerHTML="";
+  el("rect",{x:GX+H*CW-CW,y:GY,width:2*CW,height:ROWS*RH,fill:"var(--mid)",opacity:.55});
+  for(let d=0;d<ROWS;d++){
+    el("line",{x1:GX,x2:GX+N*CW,y1:rowY(d),y2:rowY(d),stroke:"var(--line)","stroke-width":1});
+    const tx=el("text",{x:GX-12,y:rowY(d)+6,"text-anchor":"end",fill:"var(--soft)","font-size":17,class:"grid-text"});tx.textContent=NAMES[d];
+  }
+  el("line",{x1:GX+H*CW,x2:GX+H*CW,y1:GY-8,y2:GY+ROWS*RH+8,stroke:"var(--soft)","stroke-dasharray":"3 4"});
+  const tt=el("text",{x:GX+H*CW,y:GY-6,"text-anchor":"middle",fill:"var(--soft)","font-size":14,"font-style":"italic",class:"grid-text"});tt.textContent="the turn";
+  playMark=el("rect",{x:-100,y:GY,width:CW,height:ROWS*RH,fill:"var(--fwd)",opacity:.13});
+  layer=el("g",{});
+  // click targets
+  for(let t=0;t<N;t++)for(let d=0;d<ROWS;d++){
+    const r=el("rect",{x:GX+t*CW,y:GY+(ROWS-1-d)*RH,width:CW,height:RH,fill:"transparent",style:"cursor:pointer"});
+    r.addEventListener("click",()=>{mel[t]=d;words=null;render();});
+  }
+}
+function render(){
+  layer.innerHTML="";
+  const back=mel.slice().reverse();
+  const line=(m,col,dash)=>el("polyline",{points:m.map((d,t)=>colX(t)+","+rowY(d)).join(" "),fill:"none",stroke:col,"stroke-width":2,"stroke-dasharray":dash||"",opacity:.6,"stroke-linejoin":"round"},layer);
+  line(back,"var(--back)","5 4"); line(mel,"var(--fwd)");
+  let clashes=0, par=0;
+  for(let t=0;t<N;t++){
+    const a=mel[t], b=back[t], ok=CONS.has(iv(a,b));
+    if(!ok && t<H) clashes++;
+    if(t<N-1){const i=iv(a,b),j=iv(mel[t+1],back[t+1]); if(PERFECT.has(i)&&i===j&&(a!==mel[t+1]||b!==back[t+1])&&t<H) par++;}
+    el("circle",{cx:colX(t),cy:rowY(b),r:11,fill:"none",stroke:"var(--back)","stroke-width":2.5},layer);
+    el("circle",{cx:colX(t),cy:rowY(a),r:8,fill:"var(--fwd)"},layer);
+    const y0=GY+ROWS*RH;
+    el("line",{x1:colX(t),x2:colX(t),y1:y0+6,y2:y0+16,stroke:ok?"var(--ok)":"var(--clash)","stroke-width":ok?1.5:3},layer);
+    const nm=ivName(a,b);
+    const tx=el("text",{x:colX(t),y:y0+30,"text-anchor":"middle",fill:ok?"var(--soft)":"var(--clash)","font-size":12.5,class:"grid-text","font-weight":ok?400:600},layer);
+    tx.textContent=nm.length>6?nm.slice(0,5)+".":nm;
+    if(words){
+      const w1=el("text",{x:colX(t),y:y0+60,"text-anchor":"middle",fill:"var(--fwd)","font-size":15,"font-style":"italic",class:"grid-text"},layer);w1.textContent=words[t];
+      const w2=el("text",{x:colX(t),y:y0+82,"text-anchor":"middle",fill:"var(--back)","font-size":15,"font-style":"italic",class:"grid-text"},layer);w2.textContent=words[N-1-t];
+    }
+  }
+  const st=document.getElementById("status");
+  if(clashes===0) st.innerHTML=`<span class="good">It works both ways.</span> All eight pairs agree, and the other eight are the same pairs mirrored.`+(par?` (${par} parallel fifth${par>1?"s":""} or octave${par>1?"s":""} in the first half, if you mind that.)`:"");
+  else st.innerHTML=`<span class="bad">${clashes} of the 8 pairs clash</span> (each shows twice, once either side of the turn). Forwards alone it&rsquo;s a fine tune; it just doesn&rsquo;t agree with itself backwards.`;
+}
+
+// ---- uniform sampling of crab canons ----
+function find(){
+  const strict=document.getElementById("strict").checked;
+  const pairs=[]; for(let a=0;a<8;a++)for(let b=0;b<8;b++) if(CONS.has(iv(a,b))) pairs.push([a,b]);
+  const step=(p,q)=>{
+    if(Math.abs(q[0]-p[0])>LEAP||Math.abs(q[1]-p[1])>LEAP) return false;
+    if(strict){const i=iv(p[0],p[1]),j=iv(q[0],q[1]); if(PERFECT.has(i)&&i===j&&(p[0]!==q[0]||p[1]!==q[1])) return false;}
+    return true;
+  };
+  const mid=p=>{
+    if(Math.abs(p[0]-p[1])>LEAP) return 0;
+    if(strict&&PERFECT.has(iv(p[0],p[1]))&&p[0]!==p[1]) return 0;
+    return 1;
+  };
+  // W[k][i] = completions from beat k in state i
+  const W=[]; W[H-1]=pairs.map(mid);
+  for(let k=H-2;k>=0;k--) W[k]=pairs.map(p=>pairs.reduce((s,q,j)=>s+(step(p,q)?W[k+1][j]:0),0));
+  const pick=(ws)=>{const tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<0)return i;}return ws.length-1;};
+  let i=pick(W[0]); const out=new Array(N);
+  for(let k=0;k<H;k++){
+    if(k>0){const p=pairs[i]; i=pick(pairs.map((q,j)=>step(p,q)?W[k][j]:0));}
+    out[k]=pairs[i][0]; out[N-1-k]=pairs[i][1];
+  }
+  mel=out; words=null; render();
+}
+
+// ---- sound ----
+let ctx=null, playing=null;
+function note(dest,t,dur,deg,v){
+  const f=261.63*Math.pow(2,SEMI[deg]/12);
+  const g=ctx.createGain(); g.gain.value=0;
+  const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1500+v*400; lp.Q.value=0.5;
+  const o1=ctx.createOscillator(); o1.type="triangle"; o1.frequency.value=f; o1.detune.value=v?2:-2;
+  const o2=ctx.createOscillator(); o2.type="sine"; o2.frequency.value=f*2;
+  const g2=ctx.createGain(); g2.gain.value=0.12+0.05*v;
+  const lfo=ctx.createOscillator(); lfo.frequency.value=4.8+v*0.5;
+  const lg=ctx.createGain(); lg.gain.value=4; lfo.connect(lg); lg.connect(o1.detune);
+  o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(dest);
+  const a=0.04, peak=0.17;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(peak,t+a);
+  g.gain.setTargetAtTime(peak*0.62,t+a,0.12);
+  g.gain.setValueAtTime(peak*0.62,t+Math.max(a+0.01,dur-0.06));
+  g.gain.linearRampToValueAtTime(0,t+dur+0.12);
+  for(const o of [o1,o2,lfo]){o.start(t);o.stop(t+dur+0.2);}
+}
+function stop(){
+  if(playing){playing.master.gain.setTargetAtTime(0,ctx.currentTime,0.05);cancelAnimationFrame(playing.raf);playing=null;}
+  playMark.setAttribute("x",-100);
+  document.getElementById("play").textContent="▶ Sing both ways";
+  document.getElementById("solo").textContent="Forwards alone";
+}
+function play(both){
+  if(playing){stop();return;}
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  ctx.resume();
+  const beat=60/+document.getElementById("tempo").value;
+  const master=ctx.createGain(); master.gain.value=0.9; master.connect(ctx.destination);
+  const comp=ctx.createDynamicsCompressor(); comp.connect(master);
+  const t0=ctx.currentTime+0.15, m=mel.slice(), voices=both?[m,m.slice().reverse()]:[m];
+  voices.forEach((vm,v)=>{
+    const pan=ctx.createStereoPanner(); pan.pan.value=both?(v?0.6:-0.6):0; pan.connect(comp);
+    for(let t=0;t<N;t++){
+      const last=t===N-1, dur=(last?2.5:1)*beat*0.95;
+      note(pan,t0+t*beat,dur,vm[t],v);
+    }
+  });
+  const end=t0+(N+1.5)*beat;
+  playing={master,raf:0};
+  document.getElementById(both?"play":"solo").textContent="■ Stop";
+  const tick=()=>{
+    if(!playing)return;
+    const k=Math.floor((ctx.currentTime-t0)/beat);
+    playMark.setAttribute("x",k>=0&&k<N?GX+k*CW:-100);
+    if(ctx.currentTime>end){stop();return;}
+    playing.raf=requestAnimationFrame(tick);
+  };
+  playing.raf=requestAnimationFrame(tick);
+}
+
+build(); render();
+document.getElementById("play").onclick=()=>play(true);
+document.getElementById("solo").onclick=()=>play(false);
+document.getElementById("find").onclick=find;
+document.getElementById("mine").onclick=()=>{stop();mel=MINE.slice();words=WORDS.slice();render();};
+document.getElementById("flip").onclick=()=>{mel=mel.slice().reverse();if(words)words=words.slice().reverse();render();};
+</script>
+</body>
+</html>
