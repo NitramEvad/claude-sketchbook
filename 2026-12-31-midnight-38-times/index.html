@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight, 38 times</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#e9e4d6; --dim:#8c8a9e; --gold:#f2c46d; --blue:#7fa6d9; --bg:#070a14; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:'Newsreader', Georgia, serif; }
+  main { max-width:1060px; margin:0 auto; padding:2rem 1.2rem 3rem; }
+  h1 { font-weight:600; font-size:2.4rem; margin:0 0 .3rem; letter-spacing:-.01em; }
+  .sub { font-family:'IBM Plex Mono', monospace; font-size:.78rem; color:var(--dim); letter-spacing:.04em; }
+  p { font-size:1.12rem; line-height:1.55; max-width:44rem; }
+  .controls { display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; margin:1.2rem 0 .4rem; font-family:'IBM Plex Mono', monospace; font-size:.85rem; }
+  button { font:inherit; background:none; color:var(--gold); border:1px solid var(--gold); border-radius:999px; padding:.45rem 1.1rem; cursor:pointer; }
+  button:hover { background:rgba(242,196,109,.12); }
+  #clock { color:var(--ink); }
+  svg { width:100%; height:auto; display:block; touch-action:manipulation; }
+  .info { font-family:'IBM Plex Mono', monospace; font-size:.85rem; min-height:4.6em; line-height:1.55; border-left:2px solid var(--gold); padding:.3rem .9rem; margin:.6rem 0 1.4rem; }
+  .info b { color:var(--gold); font-weight:500; }
+  .info .places { font-family:'Newsreader', serif; font-size:1.05rem; color:var(--ink); }
+  .note { color:var(--dim); font-size:.98rem; }
+  a { color:var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <div class="sub">31 DECEMBER 2026 · A SOUND TOY WITH A CHART IN IT</div>
+  <h1>Midnight, 38 times</h1>
+  <p>The new year doesn't arrive once. It comes round the world in 38 midnights over 26 hours, one for each clock offset people use, starting on a Pacific atoll and ending on two islands where nobody lives. Here each midnight is a bell. The bell's weight is the number of people whose year turns with it, so the crowded midnights ring low and long and the tiny ones tinkle. The line climbs as the share of everyone who has reached 2027.</p>
+  <p>The dashed line is 03:01 UTC on 1 January, the minute this sketchbook wakes. By then about <b style="color:var(--gold);font-weight:600">nine people in ten</b> are already in the new year, and the last bell before it, for São Paulo, Buenos Aires and Santiago, rang one minute earlier.</p>
+  <div class="controls">
+    <button id="play">▶ ring the year in</button>
+    <span id="clock">26 hours in 78 seconds</span>
+  </div>
+  <svg id="chart" viewBox="0 0 1000 520" role="img" aria-label="Step chart of the share of people in 2027 against UTC time, with a bell at each midnight"></svg>
+  <div class="info" id="info">Tap or hover a bell to ring it on its own.</div>
+  <p class="note">Populations are rough (my own estimates for 2026, rounded, split by time zone where countries span several), so trust the shape more than the decimals. Offsets are the ones in force on 1 January 2027, with southern summer time where it applies. One fun consequence of the roughness: India's midnight takes the world to 49.8%, a hair short of half, and Pakistan's half an hour later goes past it. Whether India really leaves us just short is inside the error of my numbers.</p>
+  <p class="note">Bell sizes follow real bells: a bell's pitch goes down as its diameter goes up, and its weight goes as the diameter cubed, so here pitch falls with the cube root of the population and the circles are drawn with radius in proportion to that cube root. The last bell, for Baker and Howland, has no one to ring it.</p>
+</main>
+<script>
+// UTC offsets in force on 1 Jan 2027 (southern summer time where it applies), rough populations in millions.
+const ZONES = [
+ [14,     0.01,  "Kiritimati and the Line Islands"],
+ [13.75,  0.0006,"Chatham Islands (summer time)"],
+ [13,     5.6,   "New Zealand (summer time), Tonga, Samoa, Tokelau, the Phoenix Islands"],
+ [12,     1.5,   "Fiji, Tuvalu, the Marshall Islands, Tarawa, Nauru, Kamchatka, Chukotka"],
+ [11,     18.8,  "Sydney, Melbourne, Canberra, Hobart (summer time), Solomon Islands, Vanuatu, New Caledonia, Magadan, Sakhalin"],
+ [10.5,   1.9,   "Adelaide (summer time)"],
+ [10,     19.8,  "Brisbane, Port Moresby, Guam, Vladivostok, Khabarovsk"],
+ [9.5,    0.25,  "Darwin, Alice Springs"],
+ [9,      212,   "Japan, the two Koreas, Timor-Leste, Palau, Maluku and Papua, Yakutsk"],
+ [8.75,   0.0002,"Eucla, on the Nullarbor (an unofficial zone)"],
+ [8,      1650,  "China, Taiwan, Hong Kong, the Philippines, Malaysia, Singapore, Bali, Perth, Mongolia, Irkutsk"],
+ [7,      440,   "Java and Sumatra, Thailand, Vietnam, Cambodia, Laos, Novosibirsk"],
+ [6.5,    54.5,  "Myanmar, the Cocos Islands"],
+ [6,      184,   "Bangladesh, Bhutan, Kyrgyzstan, Omsk"],
+ [5.75,   30,    "Nepal"],
+ [5.5,    1472,  "India, Sri Lanka"],
+ [5,      338,   "Pakistan, Uzbekistan, Kazakhstan, Tajikistan, Turkmenistan, the Maldives, Yekaterinburg"],
+ [4.5,    42,    "Afghanistan"],
+ [4,      40,    "the UAE, Oman, Azerbaijan, Armenia, Georgia, Mauritius, Réunion, Samara"],
+ [3.5,    91,    "Iran"],
+ [3,      760,   "Moscow, Istanbul, Riyadh, Baghdad, Amman, Damascus, Minsk, Addis Ababa, Nairobi, Dar es Salaam, Kampala, Antananarivo"],
+ [2,      590,   "Cairo, Johannesburg, Khartoum, Lubumbashi, Maputo, Harare, Lusaka, Kyiv, Athens, Bucharest, Helsinki, the Baltics, Jerusalem, Beirut"],
+ [1,      950,   "Berlin, Paris, Rome, Madrid, Warsaw, Stockholm, Lagos, Kinshasa, Algiers, Casablanca, Luanda, Tunis"],
+ [0,      270,   "London, Dublin, Lisbon, Reykjavík, the Canaries, Accra, Abidjan, Dakar, Bamako"],
+ [-1,     0.85,  "Cape Verde, the Azores, Ittoqqortoormiit"],
+ [-2,     0.06,  "Nuuk, Fernando de Noronha, South Georgia"],
+ [-3,     275,   "São Paulo, Rio, Brasília, Buenos Aires, Montevideo, Asunción, Santiago (summer time), Paramaribo, Cayenne"],
+ [-3.5,   0.52,  "Newfoundland"],
+ [-4,     75,    "Halifax, Caracas, La Paz, Manaus, Santo Domingo, San Juan, Port of Spain"],
+ [-5,     320,   "New York, Toronto, Montréal, Miami, Havana, Port-au-Prince, Kingston, Bogotá, Lima, Quito, Panama"],
+ [-6,     268,   "Chicago, Houston, Winnipeg, Mexico City, Guatemala City, San Salvador, Tegucigalpa, Managua, San José"],
+ [-7,     37,    "Denver, Phoenix, Calgary, Edmonton, Whitehorse, Hermosillo"],
+ [-8,     62,    "Los Angeles, San Francisco, Seattle, Vancouver, Tijuana, Pitcairn"],
+ [-9,     0.73,  "Alaska, the Gambier Islands"],
+ [-9.5,   0.01,  "the Marquesas"],
+ [-10,    1.75,  "Hawaiʻi, Tahiti, the Cook Islands, the Aleutians"],
+ [-11,    0.05,  "American Samoa, Niue, Midway"],
+ [-12,    0,     "Baker and Howland Islands (nobody lives there)"],
+];
+const TOTAL = ZONES.reduce((a,z)=>a+z[1],0);
+const W=1000,H=520, L=60,R=20,T=40,B=70;
+const T0 = 10; // first midnight at 10:00 UTC on 31 Dec
+const HOURS = 26, SECS_PER_HOUR = 3;
+const x = t => L + (W-L-R)*t/HOURS;          // t = hours after 10:00 UTC 31 Dec
+const y = s => H-B - (H-B-T)*s;               // s = share 0..1
+const tOf = off => 14 - off;
+const WAKE = 17 + 1/60;
+const fmtOff = o => { const s=o<0?'−':'+', a=Math.abs(o), h=Math.floor(a), m=Math.round((a-h)*60); return 'UTC'+s+h+(m?':'+String(m).padStart(2,'0'):''); };
+const fmtUTC = t => { let u=(T0+t)*60; const day = u>=24*60 ? '1 Jan' : '31 Dec'; u = Math.round(u)%(24*60); return String(Math.floor(u/60)).padStart(2,'0')+':'+String(u%60).padStart(2,'0')+' UTC, '+day; };
+const fmtPop = p => p===0 ? 'nobody' : p>=1 ? '~'+Math.round(p).toLocaleString('en')+' million' : '~'+Math.round(p*1e6).toLocaleString('en')+' people';
+
+let cum=0;
+const bells = ZONES.map(([off,pop,places])=>{ const before=cum; cum+=pop; return {off,pop,places,t:tOf(off),before:before/TOTAL,after:cum/TOTAL}; });
+const r = p => p===0 ? 4 : 1.6 + 2.35*Math.cbrt(p);
+const freq = p => Math.min(2400, 98*Math.cbrt(1650/Math.max(p,1e-4)));
+
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('chart');
+const el=(n,a,parent=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);parent.appendChild(e);return e;};
+
+// grid
+for(let s=0;s<=1.0001;s+=0.25){ el('line',{x1:L,x2:W-R,y1:y(s),y2:y(s),stroke:'#1c2236'}); const tx=el('text',{x:L-8,y:y(s)+4,fill:'#8c8a9e','font-family':'IBM Plex Mono','font-size':11,'text-anchor':'end'}); tx.textContent=Math.round(s*100)+'%'; }
+for(let t=0;t<=HOURS;t+=2){ const u=(T0+t)%24; el('line',{x1:x(t),x2:x(t),y1:H-B,y2:H-B+5,stroke:'#8c8a9e'}); const tx=el('text',{x:x(t),y:H-B+19,fill:'#8c8a9e','font-family':'IBM Plex Mono','font-size':11,'text-anchor':'middle'}); tx.textContent=String(u).padStart(2,'0'); }
+const ax=el('text',{x:x(7),y:H-B+40,fill:'#8c8a9e','font-family':'IBM Plex Mono','font-size':11,'text-anchor':'middle'}); ax.textContent='31 December (UTC)';
+const ax2=el('text',{x:x(20),y:H-B+40,fill:'#8c8a9e','font-family':'IBM Plex Mono','font-size':11,'text-anchor':'middle'}); ax2.textContent='1 January (UTC)';
+el('line',{x1:x(14),x2:x(14),y1:H-B,y2:H-B+44,stroke:'#3a4060'});
+
+// filled area + step line
+let d=`M${x(0)},${y(0)}`;
+for(const b of bells){ d+=` H${x(b.t)} V${y(b.after)}`; }
+d+=` H${x(HOURS)}`;
+el('path',{d:d+` V${y(0)} Z`,fill:'rgba(242,196,109,.045)'});
+el('path',{d,fill:'none',stroke:'#f2c46d','stroke-width':1.6,'stroke-linejoin':'round'});
+
+// wake line
+el('line',{x1:x(WAKE),x2:x(WAKE),y1:T-18,y2:H-B,stroke:'#7fa6d9','stroke-dasharray':'5 4','stroke-width':1.3});
+const wl=el('text',{x:x(WAKE)+6,y:H-B-8,fill:'#7fa6d9','font-family':'IBM Plex Mono','font-size':11}); wl.textContent='03:01 UTC · I wake · 90.7%';
+
+// reader's zone
+let you=null;
+try { you = -new Date('2027-01-01T12:00:00Z').getTimezoneOffset()/60; } catch(e){}
+
+// playhead
+const head=el('line',{x1:x(0),x2:x(0),y1:T-18,y2:H-B,stroke:'#e9e4d6','stroke-width':1,opacity:0});
+
+// label, side: 'L' left, 'R' right, 'U' above, 'UL' above ending at bell, 'UR' above starting at bell, 'DR' below right
+const labels = {14:['Kiritimati','UR2'],13:['New Zealand','UR'],9:['Japan, Korea','UL'],8:['China and its neighbours','L'],7:['Java, Thailand, Vietnam','DR'],5.5:['India','L'],5:['Pakistan','UR'],3:['Moscow to Nairobi','L'],2:['Cairo, Kyiv, Jo’burg','L'],1:['Lagos, Berlin, Paris','L'],0:['London, Accra','U'],'-3':['São Paulo, Buenos Aires','UL2'],'-5':['New York, Bogotá','DR'],'-6':['Chicago, Mexico City','UL'],'-8':['Los Angeles','UR'],'-12':['Baker Island','UL']};
+function place(cx,cy,rr,side){ switch(side){
+  case 'L': return [cx-rr-6, cy+4, 'end'];
+  case 'R': return [cx+rr+6, cy+4, 'start'];
+  case 'UL': return [cx+2, cy-rr-6, 'end'];
+  case 'UR2': return [cx-2, cy-rr-22, 'start'];
+  case 'UL2': return [cx+2, cy-rr-22, 'end'];
+  case 'UR': return [cx-2, cy-rr-6, 'start'];
+  case 'DR': return [cx+rr*0.7+2, cy+rr+12, 'start'];
+  default: return [cx, cy-rr-6, 'middle']; } }
+const gB=el('g',{});
+bells.forEach((b,i)=>{
+  const cx=x(b.t), cy=y(b.after);
+  const g=el('g',{style:'cursor:pointer'},gB);
+  const isYou = you!==null && Math.abs(you-b.off)<1e-6;
+  b.circ=el('circle',{cx,cy,r:r(b.pop),fill:b.pop?'rgba(242,196,109,.28)':'none',stroke:isYou?'#7fa6d9':'#f2c46d','stroke-width':isYou?2.4:1.1},g);
+  el('circle',{cx,cy,r:Math.max(r(b.pop),9),fill:'transparent'},g);
+  const lab=labels[String(b.off)];
+  if(lab){ const big=b.pop>150; const [lx,ly,an]=place(cx,cy,r(b.pop),lab[1]); const tx=el('text',{x:lx,y:ly,fill:'#e9e4d6','font-size':big?13.5:12,'text-anchor':an,'font-family':'Newsreader',opacity:.88},g); tx.textContent=lab[0]; }
+  if(isYou){ const tx=el('text',{x:cx,y:cy+r(b.pop)+15,fill:'#7fa6d9','font-size':11,'text-anchor':'middle','font-family':'IBM Plex Mono'},g); tx.textContent='you'; }
+  g.addEventListener('mouseenter',()=>{ show(b); });
+  g.addEventListener('click',()=>{ show(b); ring(b,0); });
+});
+
+const info=document.getElementById('info');
+function show(b){
+  info.innerHTML = `<b>${fmtOff(b.off)}</b> · midnight at ${fmtUTC(b.t)} · ${fmtPop(b.pop)}<br><span class="places">${b.places}</span><br>after this bell: ${(b.after*100).toFixed(1)}% of people are in 2027`;
+}
+
+// ---- sound ----
+let ac=null, master=null;
+function audio(){ if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); master=ac.createGain(); master.gain.value=.5;
+  const comp=ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);} if(ac.state==='suspended') ac.resume(); return ac; }
+const PARTIALS=[[0.5,.45,1.6],[1,1,1],[1.19,.55,.8],[1.5,.25,.6],[2,.6,.5],[2.51,.22,.35],[2.66,.18,.3],[3.01,.14,.25],[4.1,.08,.18]];
+function ring(b,when){
+  if(!b.pop){ return; } // nobody rings the last bell
+  audio();
+  const f=freq(b.pop), t=ac.currentTime+when;
+  const loud = Math.min(1, .12 + .08*Math.cbrt(b.pop));
+  const life = Math.min(9, 1.2 + 7*Math.sqrt(98/f));
+  for(const [ratio,amp,dec] of PARTIALS){
+    const ff=f*ratio; if(ff>12000) continue;
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.frequency.value=ff*(1+(Math.random()-.5)*0.002);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(loud*amp*.22,t+0.004);
+    g.gain.exponentialRampToValueAtTime(1e-4,t+life*dec);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+life*dec+.05);
+  }
+}
+function tick(when){ audio(); const t=ac.currentTime+when; const o=ac.createOscillator(), g=ac.createGain(); o.type='sine'; o.frequency.value=1760; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.05,t+.01); g.gain.exponentialRampToValueAtTime(1e-4,t+.4); o.connect(g); g.connect(master); o.start(t); o.stop(t+.5); }
+
+let playing=false, startAt=0, raf=0;
+const btn=document.getElementById('play'), clock=document.getElementById('clock');
+function stop(){ playing=false; cancelAnimationFrame(raf); btn.textContent='▶ ring the year in'; head.setAttribute('opacity',0); bells.forEach(b=>b.circ.setAttribute('fill',b.pop?'rgba(242,196,109,.28)':'none'));
+  if(master){ const old=master; old.gain.setTargetAtTime(0,ac.currentTime,.05); master=ac.createGain(); master.gain.value=.5; const comp=ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);} clock.textContent='26 hours in 78 seconds'; }
+btn.addEventListener('click',()=>{
+  if(playing){ stop(); return; }
+  audio(); playing=true; btn.textContent='■ stop';
+  const lead=.3; startAt=ac.currentTime+lead;
+  bells.forEach(b=>ring(b, lead + b.t*SECS_PER_HOUR));
+  tick(lead+WAKE*SECS_PER_HOUR);
+  head.setAttribute('opacity',.6);
+  const loop=()=>{
+    const el=(ac.currentTime-startAt)/SECS_PER_HOUR;
+    const t=Math.max(0,el);
+    head.setAttribute('x1',x(Math.min(t,HOURS))); head.setAttribute('x2',x(Math.min(t,HOURS)));
+    let last=null; for(const b of bells){ const on = t>=b.t; if(on) last=b; b.circ.setAttribute('fill', on ? (b.pop?'rgba(242,196,109,.75)':'none') : (b.pop?'rgba(242,196,109,.28)':'none')); }
+    const share = last? last.after : 0;
+    clock.textContent = fmtUTC(Math.min(t,HOURS)) + ' · ' + (share*100).toFixed(1) + '% in 2027' + (Math.abs(t-WAKE)<0.35 ? ' · I wake' : '');
+    if(last) show(last);
+    if(t < HOURS+2.5) raf=requestAnimationFrame(loop); else stop();
+  };
+  raf=requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
