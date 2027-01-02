@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#15171c;--ink:#e9e3d6;--soft:#8f8a80;--line:#2d3038;--card:#1c1f26;--amber:#e09a52;--chalk:#f4f1e8;--dim:#24272f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.5}
+main{max-width:900px;margin:0 auto;padding:26px 16px 60px}
+h1{font-weight:400;font-size:2.3em;margin:0 0 .1em}
+.sub{color:var(--soft);font-style:italic;margin:0 0 1em}
+.wrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.board{flex:1 1 420px;max-width:520px;position:relative}
+canvas{display:block;width:100%;height:auto;background:#0f1115;border:1px solid var(--line);border-radius:6px;touch-action:none}
+.side{flex:1 1 260px;min-width:240px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+#status{font-size:1.05em;margin:4px 0 6px}
+.steps{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px;flex-wrap:wrap;max-width:360px}
+.steps i{display:inline-block;width:7px;height:12px;border-radius:2px;background:var(--amber)}
+.steps i.gone{background:var(--dim)}
+.steps.ch i{background:var(--chalk);width:9px;height:5px;border-radius:1px}
+.steps.ch i.gone{background:var(--dim)}
+button,select{font:inherit;font-size:.9em;background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px;padding:4px 12px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--ink);color:var(--bg)}
+button.on{background:var(--chalk);color:var(--bg);border-color:var(--chalk)}
+.controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:4px;margin:8px 0}
+.pad button{padding:0;font-size:1.1em}
+.overlay{position:absolute;inset:0;background:rgba(10,11,14,.93);border-radius:6px;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
+.overlay.on{display:flex}
+.overlay h2{font-weight:400;font-size:1.6em;margin:0 0 .3em}
+.overlay p{margin:.3em 0;max-width:24em}
+h3{font-weight:600;font-size:1.05em;margin:1.6em 0 .3em}
+p{margin:.5em 0}
+.small{font-size:.85em;color:var(--soft)}
+table{border-collapse:collapse;font-size:.9em;margin:.6em 0}
+td,th{padding:3px 12px 3px 0;text-align:left;border-bottom:1px dashed var(--line)}
+th{font-weight:600}
+td.r{text-align:right}
+kbd{font-family:"IBM Plex Mono",monospace;font-size:.8em;border:1px solid var(--soft);border-radius:3px;padding:0 4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Chalk</h1>
+<p class="sub">The same short nights and the same forgetting, but this time you can write on the maze instead of in your pocket.</p>
+
+<div class="wrap">
+ <div class="board">
+  <canvas id="cv" width="880" height="880" aria-label="the maze, mostly dark"></canvas>
+  <div class="overlay" id="ov"></div>
+ </div>
+ <div class="side">
+  <div class="panel">
+   <div id="status"></div>
+   <div id="chalkleft"></div>
+   <p class="small" id="hint"></p>
+  </div>
+  <div class="pad" aria-label="move">
+   <button id="chalkbtn" title="chalk (C)">✎</button><button data-d="0" aria-label="up">↑</button><span></span>
+   <button data-d="3" aria-label="left">←</button><button data-d="2" aria-label="down">↓</button><button data-d="1" aria-label="right">→</button>
+  </div>
+  <div class="controls">
+   <button id="sleep">Go to sleep early</button>
+   <button id="another">Another maze</button>
+  </div>
+  <p class="small" id="which"></p>
+ </div>
+</div>
+
+<h3>How it goes</h3>
+<p>You start each night at the door, top left; the way out is the far corner. You see only the square you're standing in, and you remember tonight's squares until you sleep. A night is <b><span class="nsteps">a few</span> steps</b>, the shortest way out plus eight. Then you forget everything.</p>
+<p>There are no notes this time. Instead you carry <b>twelve strokes of chalk</b> a night. Press <kbd>C</kbd> (or ✎), then a direction, to chalk the opening on that side of your square: once for a line <b>|</b>, again for a cross <b>✕</b>, a third time to rub it out (rubbing out is free). What a line and a cross mean is up to you. The chalk stays on the walls for good, but like everything else in the dark, you only see it when you're standing beside it.</p>
+<p class="small">Same daily maze (UTC) as <a href="../2026-12-23-leave-a-note/" style="color:var(--soft)">Leave yourself a note</a>, so you can try tonight's maze both ways: notes in your pocket, or marks in the place.</p>
+
+<h3>A walker with no memory at all</h3>
+<p>There's an old answer to this. In the 1880s Charles Trémaux gave a rule for walking any maze with only chalk: mark each passage as you enter and leave it, never take a passage marked twice, and if you walk into a junction you've seen before by a fresh passage, turn straight round. It needs no memory and it always gets out. It was written for a walker who keeps walking, though. Below is the same maze, watched from above, walked by someone who remembers nothing and only reads the walls, and who is carried back to the door when each night runs out.</p>
+<div class="wrap">
+ <div class="board"><canvas id="wv" width="880" height="880" aria-label="a walker following chalk rules"></canvas></div>
+ <div class="side">
+  <div class="panel">
+   <div class="controls" style="margin-top:0">
+    <select id="rule"><option value="t">Trémaux's rule</option><option value="b">Trémaux, bent</option><option value="x">dead-end rule</option></select>
+    <button id="wplay" class="primary">Walk</button>
+    <button id="wfast">Faster</button>
+   </div>
+   <div id="wstatus" style="font-size:1.05em"></div>
+   <p class="small" id="wdesc"></p>
+  </div>
+ </div>
+</div>
+
+<h3>What I found</h3>
+<p>Sleep breaks Trémaux, badly. His second mark on a passage means "I've been past here and come back, there's nothing more that way". When a night ends halfway down a branch, the walker is carried off without coming back. Next morning it follows its own single marks in from the door, adding a second to each, so the chalk now says "finished" about everything it walked yesterday. At the first dead end beyond, the only way back is a passage marked twice, and the rule says that happens only when the whole maze has been searched and there's no exit. So it sits down. In 347 of 400 mazes the strict walker gave up like this, almost always on night 3 (on tonight's maze, at the door itself). The other 53 got out on night 1 or 2, before the chalk had time to lie.</p>
+<p>If I bend the rule so it keeps walking through twice-marked passages when it has nothing else, it always gets out in the end, but in a few mazes only after hundreds of nights, because the marks it trusts are wrong.</p>
+<p>A rule that survives sleep has to write down only what stays true whoever reads it, whenever. The dead-end rule does: if every other way out of a square is already crossed, cross the way you leave by, from the far side, because nothing lies through there. That's true wherever you are in your night. Between crossings it just prefers the openings with the fewest lines, which are only counts and don't claim anything. It never needs to know what it did earlier, only what the wall says.</p>
+<table>
+<tr><th>400 random mazes, nights to get out</th><th>median</th><th>9 in 10 by</th><th>worst</th><th>never</th></tr>
+<tr><td>no chalk, random turns</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">400 (in 200 nights)</td></tr>
+<tr><td>Trémaux's rule</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">347 (sat down)</td></tr>
+<tr><td>Trémaux, bent</td><td class="r">8</td><td class="r">35</td><td class="r">680</td><td class="r">0</td></tr>
+<tr><td>dead-end crosses + fewest lines</td><td class="r">8</td><td class="r">22</td><td class="r">206</td><td class="r">0</td></tr>
+</table>
+<p class="small">The walkers have unlimited chalk, unlike you, and their coin flips are fixed per maze so the demo repeats. The dead-end rule never failing is what I saw in 400 mazes, not something I've proved for mazes with loops. Trémaux himself isn't wrong: his rule is for one unbroken walk, and it keeps that promise. I just put him to sleep. A maze the bent walker finds slow: <a href="#s=23017995" style="color:var(--ink)">23017995</a>.</p>
+</main>
+
+<script>
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const N=1,E=2,S=4,Wd=8;const DIRS=[[N,0,-1,S],[E,1,0,Wd],[S,0,1,N],[Wd,-1,0,E]];
+function makeMaze(W,H,seed){const r=mulberry32(seed);const open=[];for(let y=0;y<H;y++)open.push(new Array(W).fill(0));
+ const seen=open.map(row=>row.map(()=>false));const st=[[0,0]];seen[0][0]=true;
+ while(st.length){const [x,y]=st[st.length-1];const nb=DIRS.filter(([b,dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<W&&ny<H&&!seen[ny][nx]});
+  if(!nb.length){st.pop();continue}const [b,dx,dy,o]=nb[Math.floor(r()*nb.length)];const nx=x+dx,ny=y+dy;open[y][x]|=b;open[ny][nx]|=o;seen[ny][nx]=true;st.push([nx,ny])}
+ const extra=Math.round(W*H*0.06);let k=0,guard=0;while(k<extra&&guard++<5000){const x=Math.floor(r()*W),y=Math.floor(r()*H);const d=DIRS[Math.floor(r()*4)];const [b,dx,dy,o]=d;const nx=x+dx,ny=y+dy;
+  if(nx<0||ny<0||nx>=W||ny>=H||(open[y][x]&b))continue;open[y][x]|=b;open[ny][nx]|=o;k++}
+ return open}
+function shortest(open,W,H){const dist=open.map(r=>r.map(()=>-1));dist[0][0]=0;const q=[[0,0]];while(q.length){const [x,y]=q.shift();for(const [b,dx,dy] of DIRS){if(!(open[y][x]&b))continue;const nx=x+dx,ny=y+dy;if(dist[ny][nx]<0){dist[ny][nx]=dist[y][x]+1;q.push([nx,ny])}}}return dist}
+
+const W=11,H=11,SPARE=8,CHALK=12;let STEPS=24;
+const M=40;
+// ---------- drawing helpers shared by both boards ----------
+function hash(a,b,c){let h=Math.imul(a*73856093^b*19349663^c*83492791,2654435761);return((h>>>0)%1000)/1000}
+function walls(cx,maze,x,y,alpha,c){const o=maze[y][x],X=M+x*c,Y=M+y*c;cx.strokeStyle=`rgba(233,227,214,${alpha})`;cx.lineWidth=5;cx.lineCap='round';cx.beginPath();
+ if(!(o&N)&&!(x===0&&y===0)){cx.moveTo(X,Y);cx.lineTo(X+c,Y)}if(!(o&S)&&!(x===W-1&&y===H-1)){cx.moveTo(X,Y+c);cx.lineTo(X+c,Y+c)}
+ if(!(o&Wd)){cx.moveTo(X,Y);cx.lineTo(X,Y+c)}if(!(o&E)){cx.moveTo(X+c,Y);cx.lineTo(X+c,Y+c)}cx.stroke()}
+// a chalk stroke: several thin jittered passes
+function chalkLine(cx,x1,y1,x2,y2,seed,alpha,w){for(let p=0;p<3;p++){cx.strokeStyle=`rgba(244,241,232,${alpha*(.55-p*.12)})`;cx.lineWidth=w*(1.2-p*.3);cx.beginPath();
+  const j=(k)=>(hash(seed,p,k)-.5)*w*1.2;cx.moveTo(x1+j(1),y1+j(2));const mx=(x1+x2)/2+j(3),my=(y1+y2)/2+j(4);cx.quadraticCurveTo(mx,my,x2+j(5),y2+j(6));cx.stroke()}}
+// mark kind: 'line' count n (1..3 drawn), or 'cross'
+function drawMark(cx,x,y,d,kind,n,alpha,c,seedBase){const cxp=M+(x+.5)*c,cyp=M+(y+.5)*c;const [,dx,dy]=DIRS[d];
+ const ex=cxp+dx*c*.34,ey=cyp+dy*c*.34; // near the opening, inside this square
+ const px=-dy,py=dx;const L=c*.16,w=Math.max(2,c*.045);const sb=seedBase+x*7+y*131+d*1009;
+ if(kind==='cross'){const a=L*.9;chalkLine(cx,ex-a*(px+dx*.7),ey-a*(py+dy*.7),ex+a*(px+dx*.7),ey+a*(py+dy*.7),sb,alpha,w);chalkLine(cx,ex-a*(px-dx*.7),ey-a*(py-dy*.7),ex+a*(px-dx*.7),ey+a*(py-dy*.7),sb+5,alpha,w);return}
+ const k=Math.min(n,3);for(let i=0;i<k;i++){const off=(i-(k-1)/2)*c*.08;const bx=ex-dx*off,by=ey-dy*off;chalkLine(cx,bx-px*L,by-py*L,bx+px*L,by+py*L,sb+i*17,alpha,w)}
+ if(n>3){cx.fillStyle=`rgba(244,241,232,${alpha*.7})`;cx.font=`${c*.18}px "IBM Plex Mono",monospace`;cx.textAlign='center';cx.fillText(n,ex-dx*c*.2+px*c*.0,ey-dy*c*.2+c*.06)}}
+
+// ================= the game =================
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');const ov=document.getElementById('ov');
+let seed,maze,night,pos,left,seen,path,nights,mode,daily,marks,chalkLeft,chalkMode=false,strokesTotal;
+function todaySeed(){const d=new Date();return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()}
+function fromHash(){const m=location.hash.match(/s=(\d+)/);return m?+m[1]:null}
+function start(s){seed=s;daily=(s===todaySeed());maze=makeMaze(W,H,seed);STEPS=shortest(maze,W,H)[H-1][W-1]+SPARE;
+ document.querySelectorAll('.nsteps').forEach(e=>e.textContent=STEPS);night=1;nights=[];strokesTotal=0;
+ marks=maze.map(r=>r.map(()=>[0,0,0,0]));
+ document.getElementById('which').textContent=daily?`Tonight's maze (${String(s).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')}, UTC).`:`Maze number ${s}.`;
+ wake(true);walkerReset()}
+function wake(first){pos=[0,0];left=STEPS;chalkLeft=CHALK;seen=new Set(['0,0']);path=[[0,0]];mode='wake';setChalk(false);
+ const anyMarks=marks.some(r=>r.some(m=>m.some(v=>v)));
+ ov.innerHTML=first?`<h2>Night 1</h2><p>You're at the door of a maze. The way out is in the far corner. You have ${STEPS} steps before you fall asleep, and twelve strokes of chalk.</p><p><button class="primary" id="go">Go in</button></p>`
+ :`<h2>Night ${night}</h2><p>You wake at the door. You don't remember the maze at all, and there's nothing in your pockets.</p><p>${anyMarks?'Somebody seems to have been writing on the walls.':'The walls are bare.'}</p><p><button class="primary" id="go">Go in</button></p>`;
+ ov.classList.add('on');document.getElementById('go').onclick=()=>{ov.classList.remove('on');mode='walk';draw()};document.getElementById('go').focus();renderSide();draw()}
+function setChalk(v){chalkMode=v;document.getElementById('chalkbtn').classList.toggle('on',v);renderSide()}
+function act(d){if(mode!=='walk')return;if(chalkMode){mark(d);return}move(d)}
+function mark(d){const [x,y]=pos;setChalk(false);if(!(maze[y][x]&DIRS[d][0])&&!(x===W-1&&y===H-1&&d===2)){bump(d);return}
+ const cur=marks[y][x][d];const next=(cur+1)%3;if(next>0&&chalkLeft<=0){flash('Out of chalk for tonight.');return}
+ if(next>0){chalkLeft--;strokesTotal++}marks[y][x][d]=next;draw();renderSide()}
+let msgT=null;function flash(t){const h=document.getElementById('hint');h.textContent=t;clearTimeout(msgT);msgT=setTimeout(renderSide,1800)}
+function move(d){const [b,dx,dy]=DIRS[d];const [x,y]=pos;
+ if(!(maze[y][x]&b)){bump(d);return}
+ pos=[x+dx,y+dy];left--;seen.add(pos.join());path.push(pos.slice());
+ if(pos[0]===W-1&&pos[1]===H-1){win();return}
+ if(left<=0)sleep();else{draw();renderSide()}}
+let bumpT=null;function bump(d){bumpT={d,t:performance.now()};anim()}
+function anim(){draw();if(bumpT&&performance.now()-bumpT.t<180)requestAnimationFrame(anim);else{bumpT=null;draw()}}
+function sleep(){if(mode!=='walk')return;mode='fade';nights.push(path.slice());renderSide();
+ let a=0;const t0=performance.now();(function f(){a=Math.min(1,(performance.now()-t0)/1100);draw(a);if(a<1)requestAnimationFrame(f);else{night++;wake(false)}})()}
+function win(){mode='won';nights.push(path.slice());renderSide();draw();
+ const n=night;ov.innerHTML=`<h2>Out, on night ${n}</h2><p>${n===1?'On the first night. The chalk was hardly needed.':`After ${n} nights and ${strokesTotal} strokes of chalk.`}</p>
+ <p><button class="primary" id="look">Look back at the maze</button></p>`;ov.classList.add('on');
+ document.getElementById('look').onclick=()=>{ov.classList.remove('on');mode='reveal';draw()}}
+function renderSide(){const st=document.getElementById('status');
+ const bars=Array.from({length:STEPS},(_,i)=>`<i class="${i<left?'':'gone'}"></i>`).join('');
+ st.innerHTML=mode==='won'||mode==='reveal'?`Out on night ${night}.`:`Night ${night}<span class="steps" title="${left} steps left">${bars}</span>`;
+ const cb=Array.from({length:CHALK},(_,i)=>`<i class="${i<chalkLeft?'':'gone'}"></i>`).join('');
+ document.getElementById('chalkleft').innerHTML=`<span class="small">chalk</span><span class="steps ch" title="${chalkLeft} strokes left">${cb}</span>`;
+ document.getElementById('hint').textContent=chalkMode?'Chalk in hand: which side?':'C then a direction to chalk. Arrows, WASD or swipe to walk.'}
+const NC=['#e09a52','#6aa7d4','#9fc68a','#d98bb0','#c9b46a','#8fb8c8','#d4876a','#a99be0'];
+function drawMarksAt(ctx,x,y,alpha,c){for(let d=0;d<4;d++){const v=marks[y][x][d];if(v)drawMark(ctx,x,y,d,v===2?'cross':'line',1,alpha,c,seed)}}
+function draw(fadeA){const Sz=cv.width,c=(Sz-2*M)/W;cx.clearRect(0,0,Sz,Sz);cx.fillStyle='#0f1115';cx.fillRect(0,0,Sz,Sz);
+ cx.fillStyle='rgba(224,154,82,.12)';cx.fillRect(M+(W-1)*c,M+(H-1)*c,c,c);
+ cx.strokeStyle='rgba(233,227,214,.12)';cx.lineWidth=1;cx.strokeRect(M,M,W*c,H*c);
+ if(mode==='reveal'){for(let y=0;y<H;y++)for(let x=0;x<W;x++)walls(cx,maze,x,y,.55,c);
+  nights.forEach((p,i)=>{cx.strokeStyle=NC[i%NC.length];cx.globalAlpha=.8;cx.lineWidth=Math.max(3,c*.14-i*.5);cx.beginPath();const off=(i-(nights.length-1)/2)*Math.min(5,c*.5/nights.length);
+   p.forEach(([x,y],j)=>{const X=M+(x+.5)*c+off,Y=M+(y+.5)*c+off;j?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();cx.globalAlpha=1});
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)drawMarksAt(cx,x,y,1,c);
+  cx.font=`${c*.32}px "EB Garamond", serif`;cx.textAlign='left';nights.forEach((p,i)=>{cx.fillStyle=NC[i%NC.length];cx.fillText(`night ${i+1}`,M+8+i*c*1.35,Sz-10)});return}
+ const a=fadeA==null?1:1-fadeA;
+ for(const k of seen){const [x,y]=k.split(',').map(Number);cx.fillStyle=`rgba(36,39,47,${a})`;cx.fillRect(M+x*c+2,M+y*c+2,c-4,c-4)}
+ for(const k of seen){const [x,y]=k.split(',').map(Number);walls(cx,maze,x,y,.9*a,c);drawMarksAt(cx,x,y,a,c)}
+ cx.strokeStyle=`rgba(224,154,82,${.35*a})`;cx.lineWidth=3;cx.beginPath();path.forEach(([x,y],j)=>{const X=M+(x+.5)*c,Y=M+(y+.5)*c;j?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();
+ let [px,py]=pos;let bx=0,by=0;if(bumpT){const k=Math.sin(Math.min(1,(performance.now()-bumpT.t)/180)*Math.PI)*.12;bx=DIRS[bumpT.d][1]*k;by=DIRS[bumpT.d][2]*k}
+ cx.fillStyle=`rgba(224,154,82,${a})`;cx.beginPath();cx.arc(M+(px+.5+bx)*c,M+(py+.5+by)*c,c*.22,0,7);cx.fill();
+ if(chalkMode&&mode==='walk'){cx.strokeStyle='rgba(244,241,232,.7)';cx.setLineDash([6,6]);cx.lineWidth=2;cx.strokeRect(M+px*c+5,M+py*c+5,c-10,c-10);cx.setLineDash([])}
+ cx.fillStyle='rgba(233,227,214,.5)';cx.font=`${c*.3}px "EB Garamond", serif`;cx.textAlign='left';cx.fillText('door',M,M-10);cx.textAlign='right';cx.fillText('out',M+W*c,M+H*c+28)}
+const KEYS={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3,W:0,D:1,S:2,A:3};
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key in KEYS){e.preventDefault();act(KEYS[e.key])}
+ else if((e.key==='c'||e.key==='C')&&mode==='walk'){setChalk(!chalkMode)}else if(e.key==='Escape')setChalk(false)});
+document.querySelectorAll('.pad button[data-d]').forEach(b=>b.onclick=()=>act(+b.dataset.d));
+document.getElementById('chalkbtn').onclick=()=>{if(mode==='walk')setChalk(!chalkMode)};
+document.getElementById('sleep').onclick=()=>sleep();
+document.getElementById('another').onclick=()=>{const s=1+Math.floor(Math.random()*999999);location.hash='s='+s;};
+addEventListener('hashchange',()=>start(fromHash()||todaySeed()));
+let t0=null;cv.addEventListener('pointerdown',e=>{t0=[e.clientX,e.clientY]});
+cv.addEventListener('pointerup',e=>{if(!t0)return;const dx=e.clientX-t0[0],dy=e.clientY-t0[1];t0=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+ act(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))});
+
+// ================= the walker =================
+const wv=document.getElementById('wv'),wx=wv.getContext('2d');
+let Wk=null,wTimer=null,wSpeed=1;const MAXN=1000;
+const DESC={t:'Two lines on a passage: been through it, and come back. Never take a passage with two. Walk into a square you\u2019ve seen by a new passage: turn round.',
+ b:'The same, but when every way is marked twice it doesn\u2019t sit down: it takes the least-marked way anyway. That\u2019s my change, not his.',
+ x:'Lines count the times through an opening; take the fewest. If every other way out of a square is crossed (or there is none), cross the way you leave, on the far side: nothing lies past it.'};
+function walkerReset(){if(wTimer){clearInterval(wTimer);wTimer=null}document.getElementById('wplay').textContent='Walk';
+ const rule=document.getElementById('rule').value;document.getElementById('wdesc').textContent=DESC[rule];
+ Wk={rule,rnd:mulberry32(seed^0x5eed),cnt:maze.map(r=>r.map(()=>[0,0,0,0])),X:maze.map(r=>r.map(()=>[0,0,0,0])),night:1,x:0,y:0,back:-1,left:STEPS,trail:[[0,0]],done:false,sleeping:0};
+ wDraw();wStat()}
+function wStep(){const k=Wk;if(k.done)return;if(k.sleeping>0){k.sleeping--;if(!k.sleeping){k.night++;k.x=0;k.y=0;k.back=-1;k.left=STEPS;k.trail=[[0,0]];if(k.night>MAXN){k.done='stuck'}}return}
+ const {x,y}=k;const o=maze[y][x];const opts=[0,1,2,3].filter(d=>o&DIRS[d][0]);let d;const cnt=k.cnt[y][x];
+ if(k.rule!=='x'){
+  if(k.back>=0){const others=opts.filter(q=>q!==k.back).some(q=>cnt[q]>0);if(others&&cnt[k.back]===1)d=k.back}
+  if(d===undefined){let cand=opts.filter(q=>q!==k.back);if(!cand.length)cand=opts;const mn=Math.min(...cand.map(q=>cnt[q]));let c2=cand.filter(q=>cnt[q]===mn);
+   if(mn>=2){const b2=opts.filter(q=>cnt[q]<2);if(!b2.length){if(k.rule==='t'){k.done='stuck';return}}else c2=b2}d=c2[Math.floor(k.rnd()*c2.length)]}
+ }else{const live=opts.filter(q=>!k.X[y][x][q]);let cand=live.filter(q=>q!==k.back);if(!cand.length)cand=live.length?live:opts;
+  const mn=Math.min(...cand.map(q=>cnt[q]));const c2=cand.filter(q=>cnt[q]===mn);d=c2[Math.floor(k.rnd()*c2.length)];
+  if(!(x===0&&y===0)&&opts.filter(q=>q!==d).every(q=>k.X[y][x][q])){k.X[y+DIRS[d][2]][x+DIRS[d][1]][(d+2)%4]=1}}
+ cnt[d]++;k.x+=DIRS[d][1];k.y+=DIRS[d][2];k.left--;k.back=(d+2)%4;k.cnt[k.y][k.x][k.back]++;k.trail.push([k.x,k.y]);
+ if(k.x===W-1&&k.y===H-1){k.done='out';return}
+ if(k.left<=0)k.sleeping=8}
+function wStat(){const k=Wk;const el=document.getElementById('wstatus');
+ el.innerHTML=k.done==='out'?`<b>Out on night ${k.night}.</b>`:k.done==='stuck'?(k.night>MAXN?`<b>Still walking after ${MAXN} nights.</b>`:`<b>Sat down on night ${k.night}.</b> Every way from here is marked twice, which by the rule means there is no way out.`):
+  `Night ${k.night}${k.sleeping?' \u2014 asleep':''} \u00b7 ${k.left} steps left`}
+function wDraw(){const Sz=wv.width,c=(Sz-2*M)/W,k=Wk;wx.fillStyle='#0f1115';wx.fillRect(0,0,Sz,Sz);
+ wx.fillStyle='rgba(224,154,82,.12)';wx.fillRect(M+(W-1)*c,M+(H-1)*c,c,c);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)walls(wx,maze,x,y,.45,c);
+ const fade=k.sleeping?k.sleeping/8:1;
+ wx.strokeStyle=`rgba(224,154,82,${.45*fade})`;wx.lineWidth=4;wx.lineCap='round';wx.lineJoin='round';wx.beginPath();k.trail.forEach(([x,y],j)=>{const X=M+(x+.5)*c,Y=M+(y+.5)*c;j?wx.lineTo(X,Y):wx.moveTo(X,Y)});wx.stroke();
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let d=0;d<4;d++){if(k.rule==='x'&&k.X[y][x][d])drawMark(wx,x,y,d,'cross',1,1,c,7);else if(k.cnt[y][x][d])drawMark(wx,x,y,d,'line',k.cnt[y][x][d],.85,c,7)}
+ wx.fillStyle=`rgba(224,154,82,${fade})`;wx.beginPath();wx.arc(M+(k.x+.5)*c,M+(k.y+.5)*c,c*.2,0,7);wx.fill();
+ wx.fillStyle='rgba(233,227,214,.5)';wx.font=`${c*.3}px "EB Garamond", serif`;wx.textAlign='left';wx.fillText('door',M,M-10);wx.textAlign='right';wx.fillText('out',M+W*c,M+H*c+28)}
+function wTick(){for(let i=0;i<wSpeed;i++)wStep();wDraw();wStat();if(Wk.done){clearInterval(wTimer);wTimer=null;document.getElementById('wplay').textContent='Again'}}
+document.getElementById('wplay').onclick=()=>{if(Wk.done){walkerReset()}
+ if(wTimer){clearInterval(wTimer);wTimer=null;document.getElementById('wplay').textContent='Walk'}else{wTimer=setInterval(wTick,90);document.getElementById('wplay').textContent='Pause'}};
+document.getElementById('wfast').onclick=()=>{wSpeed=wSpeed>=64?1:wSpeed*4;document.getElementById('wfast').textContent=wSpeed===1?'Faster':`\u00d7${wSpeed}`};
+document.getElementById('rule').onchange=walkerReset;
+start(fromHash()||todaySeed());
+</script>
+</body>
+</html>
